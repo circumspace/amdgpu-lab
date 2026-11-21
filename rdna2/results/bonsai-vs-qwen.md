@@ -25,12 +25,12 @@ entirely in VRAM with RAM free. That is its whole case — not speed.
 
 **For benchmark-host:** at ~14 t/s Bonsai is too slow to replace Qwen as the daily
 driver. Its niche is a self-contained, RAM-free 27B. Re-test the footprint
-tradeoff on the 24 GB 7900 XTX; full Qwen residency is not yet measured.
+tradeoff on the R9700; the 32 GB should make full Qwen residency easy, unlike the 24 GB this note once assumed.
 
 ## Custom ternary 35B — dropped
 
 A ternary MoE 35B might fit fully in VRAM and reduce CPU-expert offload on the
-6700 XT; the claimed speedup is unmeasured. On a 7900 XTX, first test whether
+6700 XT; the claimed speedup is unmeasured. On the R9700, first test whether
 the existing IQ4_XS and serving context fit without CPU spill. Ternary would
 trade quality for a possible speed or memory advantage and requires additional
 tooling; the quality tradeoff and MoE support remain unverified here.

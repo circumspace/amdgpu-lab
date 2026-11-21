@@ -1,5 +1,12 @@
 # Firmware
 
+The target card is now the Radeon AI PRO R9700 (Navi 48, RDNA4); the block
+table below is common AMD dGPU firmware structure. The imported Astra
+analyses were made against a Sapphire Pulse **RX 7900 XTX (Navi 31, RDNA3)**
+update — they map the PSP SVC surface, which the reimplementation goal needs
+on any generation, but the payload details do not carry to Navi 48 and the
+comparison work would have to be redone on the R9700's images.
+
 ## Components on the 7900 XTX
 
 | Block | What it runs |

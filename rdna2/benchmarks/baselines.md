@@ -15,8 +15,8 @@ The configuration measured below used Qwen3.6-35B-A3B heretic MTP IQ4_XS,
 | Fresh code | ~44 |
 
 CPU-offloaded experts (`--n-cpu-moe 24`) constrain generation on this setup.
-Test whether the whole MoE and serving context fit in 24 GB without CPU
-offload on the 7900 XTX; this has not been measured.
+Test whether the whole MoE and serving context fit in 32 GB without CPU
+offload on the R9700; this has not been measured.
 
 ## rdna-boosts A/B (stew675 fork)
 
@@ -54,4 +54,4 @@ Production flags, upstream b11804, single-channel RAM.
   cache on every probe; no hit-rate stats captured. Not retried.
 
 Custom HIP kernels for RDNA2 would only speed up the GPU share on a card
-being retired. Re-profile on the 7900 XTX if the model fits in GPU memory.
+being retired. Re-profile on the R9700 if the model fits in GPU memory.

@@ -1,15 +1,19 @@
-# RDNA3 inference engine — north star
+# RDNA4 inference engine — north star
 
-The goal is the best single-user (batch-1) inference on the RX 7900 XTX
-(gfx1100), reusing what the forks already give us. **Not a new engine** — a
-curated llama.cpp HIP build whose configuration is chosen by measurement, the
+The goal is the best single-user (batch-1) inference on the Radeon AI PRO
+R9700 (gfx1201), reusing what the forks already give us. **Not a new engine** —
+a curated llama.cpp HIP build whose configuration is chosen by measurement, the
 same loop that got RDNA2 far. The engine is the measurement loop; the code is its
 search space.
 
 ## The ceiling, and the only three levers
 
 Batch-1 decode is memory-bandwidth-bound: the rate is capped by
-`~960 GB/s ÷ resident footprint per token`. No engine beats that. The only levers:
+`~644 GB/s ÷ resident footprint per token`. No engine beats that. The card
+trades bandwidth against capacity and software support: ~33% less bandwidth
+than the 7900 XTX this plan originally targeted, but 32 GB of VRAM lets the
+whole model resident, and upstream WMMA/rocWMMA paths are already tuned for
+RDNA4. The only levers:
 
 1. **Shrink the footprint** (quantization) — raises the ceiling and frees VRAM.
 2. **Skip forward passes** (speculative decoding) — fewer target runs per token.
@@ -22,11 +26,11 @@ Prefill is compute-bound and separate: it wants WMMA and good launch geometry.
 
 | Dimension | Reuse | New work |
 |---|---|---|
-| Base engine | upstream llama.cpp, ROCm/HIP backend (all forks derive from it) | settle ROCm vs Vulkan on gfx1100 empirically |
+| Base engine | upstream llama.cpp, ROCm/HIP backend (all forks derive from it) | settle ROCm vs Vulkan on gfx1201 empirically |
 | Weights | IQ4_XS (safe), EXL3 (ExLlamaV3), or rotated low-bit via rock8 | the open rotation-quant pipeline below |
-| Low-bit kernels | [rock8](https://github.com/The-Monk/llama.cpp/releases/tag/rock8-v1) Q1_0/Q2_0 SWAR+dp4a, gfx1100 (MIT) | RDNA3 tile/launch tuning |
-| Prefill | rdna-boosts WMMA flash attention; rock8 GDN fusion + wide-FWHT blocks | WMMA tile shapes for gfx1100 |
-| Speculative | MTP (Qwen3.6 built-in) + ngram-mod (upstream) + DSpark/Markov drafter (rock8 `graft_mtp.py`) | draft depth/acceptance tuning; keep drafter resident in freed VRAM |
+| Low-bit kernels | [rock8](https://github.com/The-Monk/llama.cpp/releases/tag/rock8-v1) Q1_0/Q2_0 SWAR+dp4a; targets gfx1201 explicitly, with RDNA4-only MXFP6/FP8 paths (MIT) | RDNA4 tile/launch tuning |
+| Prefill | upstream WMMA/rocWMMA flash attention on RDNA4; rock8 GDN fusion + wide-FWHT blocks | whether rdna-boosts' extra MoE/GDN work still wins on RDNA4 |
+| Speculative | MTP (Qwen3.6 built-in) + ngram-mod (upstream) + DSpark/Markov drafter (rock8 `graft_mtp.py`) | draft depth/acceptance tuning; llama.cpp quantized-target draft divergence (#25618) may bite — verify greedy output |
 | KV cache | q4_0 + kv-mean-center (public); or q8_0 | — |
 | Serving | llama-swap + the existing gateway | — |
 
@@ -34,7 +38,7 @@ Prefill is compute-bound and separate: it wants WMMA and good launch geometry.
 
 Bonsai's quality comes from Hadamard-rotation incoherence quant (QuaRot /
 SpinQuant family); prism's quantizer is closed, but the **technique is open**.
-QuaRot/SpinQuant are PyTorch, run on the XTX via ROCm, and emit Hadamard-basis
+QuaRot/SpinQuant are PyTorch, run on the R9700 via ROCm, and emit Hadamard-basis
 rotated weights — exactly what rock8's AMD kernels consume. So:
 
 ```
@@ -66,9 +70,9 @@ Acceptance criteria, learned the hard way on RDNA2:
 - **Pin the variables and measure assumptions.** Image by digest, env flags
   explicit. power=high taught us this — it did nothing; assuming would have lied.
 
-RDNA2 *data* does not transfer (rejections don't carry to gfx1100); the *method,
+RDNA2 *data* does not transfer (rejections don't carry to gfx1201); the *method,
 harness, and guardrails* do — which is most of the value. Runs accumulate into
-`rdna3/benchmarks/` and `rdna3/results/` so the insight compounds.
+`rdna4/benchmarks/` and `rdna4/results/` so the insight compounds.
 
 ## Tiers
 
@@ -81,23 +85,27 @@ harness, and guardrails* do — which is most of the value. Runs accumulate into
   (Worm's lesson); high risk, likely tinygrad not llama.cpp.
   See [../docs/worm.md](../docs/worm.md).
 
-## Iteration speed on the XTX
+## Iteration speed on the R9700
 
 Potential iteration-speed gains need measurement on the card:
 
-- Higher theoretical bandwidth and WMMA may reduce GPU-bound work; measure
-  the actual speedup and whether expert offload is still needed.
-- Whether 24 GB can hold two variants concurrently depends on model and
-  context footprint; do not assume parallel A/B fits.
+- The 644 GB/s ceiling and WMMA prefill change the balance of decode vs
+  prefill; measure the actual speedup and whether expert offload is still
+  needed (32 GB suggests it is not).
+- 32 GB makes holding two variants concurrently much likelier than the 24 GB
+  plan assumed; still measure the context footprint before running parallel
+  A/B.
 - If evaluations are faster, use the time for a fuller suite and more repeats.
 - Fixed costs (model swap, scoring, SWE-bench harness, quantizer runs) don't
   scale with the GPU.
 
 ## Prerequisites and open questions
 
-- The card (not yet bought), PSU, case clearance — see
+- The card (purchase planned, not yet in hand), PSU — see
   [open-questions.md](open-questions.md).
-- ROCm vs Vulkan on gfx1100 — unsettled, decided by v1 measurement.
-- Whether rdna-boosts WMMA and rock8 actually win on gfx1100 — untested.
+- ROCm vs Vulkan on gfx1201 — expected to favor ROCm on RDNA4, decided by v1
+  measurement.
+- Whether rdna-boosts' MoE/MTP pieces and rock8 actually win on gfx1201 —
+  untested.
 - Whether QuaRot's rotated weights load into rock8's kernels — the v2 gate.
 - Gated on v1 numbers justifying the v2/v3 effort.

@@ -1,6 +1,11 @@
 # RDNA3 (7900 XTX) — third-party and estimated numbers
 
-tok/s, single user, unless noted. None measured by us — the card is not in hand.
+Reference only: the planned card changed to the R9700 (RDNA4, see
+[../specs/r9700.md](../specs/r9700.md)) before the 7900 was ever bought, so
+these numbers are context for what 24 GB RDNA3 hardware delivered, not the
+target. None measured by us.
+
+tok/s, single user, unless noted.
 
 | Model / quant | Setup | Decode | Prefill | Source |
 |---|---|---|---|---|

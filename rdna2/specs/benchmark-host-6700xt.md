@@ -1,8 +1,8 @@
 # benchmark-host — current host (RX 6700 XT, RDNA2)
 
-The LLM host today. The 6700 XT is to be sold once the 7900 XTX lands; the host
+The LLM host today. The 6700 XT is to be sold once the R9700 (RDNA4) lands; the host
 itself stays. Bring-up for the new card is in
-[../../rdna3/bringup.md](../../rdna3/bringup.md).
+[../../rdna4/bringup.md](../../rdna4/bringup.md).
 
 - **GPU:** PowerColor RX 6700 XT Red Devil, 12 GB (12,272 MiB), Navi 22, gfx1031
   run as gfx1030 via `HSA_OVERRIDE_GFX_VERSION=10.3.0`, 186 W cap.

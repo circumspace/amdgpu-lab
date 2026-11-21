@@ -4,7 +4,7 @@ AMD GPU inference experiments: running local LLMs on Radeon, plus the firmware
 and scheduler work around it. The source repository is
 [`circumspace/amdgpu-lab`](https://git.circum.space/circumspace/amdgpu-lab).
 
-Per-architecture work lives under `rdna2/` and `rdna3/`; everything that spans
+Per-architecture work lives under `rdna2/` and `rdna4/`; everything that spans
 both sits at the top level.
 
 ## Layout
@@ -15,9 +15,9 @@ rdna2/                 RX 6700 XT (gfx1031) — current host
   runs/                Containerfiles and sweep scripts (reproducible)
   benchmarks/          measured numbers
   results/             verdicts and comparisons
-rdna3/                 RX 7900 XTX (gfx1100) — target card
+rdna4/                 Radeon AI PRO R9700 (gfx1201) — target card
   specs/               card facts
-  benchmarks/          third-party numbers (none measured yet)
+  benchmarks/          third-party numbers (RDNA3 reference retained)
   bringup.md           ordered bring-up plan for benchmark-host
   open-questions.md    what's unresolved
 projects/              external projects inspected, with a verdict each
@@ -35,10 +35,12 @@ docs/                  cross-cutting notes — Worm scheduler, Bonsai method
   [Qwen3.8 Flash Next experiment](rdna2/benchmarks/qwen38.md) is not deployed.
   Bonsai 27B fits with 110K context but is slower; see
   [bonsai-vs-qwen.md](rdna2/results/bonsai-vs-qwen.md).
-- **RDNA3 (7900 XTX):** not yet bought as of the 2026-10-25 record. Bring-up
-  steps are in [rdna3/bringup.md](rdna3/bringup.md); the engine search space is
-  in [rdna3/engine-design.md](rdna3/engine-design.md). Whether the existing
-  IQ4_XS and serving context fit fully in 24 GB remains to be measured.
+- **RDNA4 (R9700):** planned purchase, replacing the never-bought 7900 XTX
+  plan of 2026-10-25. Bring-up steps are in
+  [rdna4/bringup.md](rdna4/bringup.md); the engine search space is in
+  [rdna4/engine-design.md](rdna4/engine-design.md). The 32 GB card is
+  expected to hold the existing IQ4_XS and serving context fully resident;
+  that gets measured, not assumed.
 
 ## Two tracks
 
