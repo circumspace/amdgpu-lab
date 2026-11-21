@@ -37,13 +37,18 @@ Specs: [r9700.md](specs/r9700.md).
 2. Baseline on the official ROCm image. Pin the ROCm runtime version (open
    segfault reports on `hip-runtime-amd` 10.1-2.1).
 3. A/B ROCm vs Vulkan — lower stakes than on RDNA3 (ROCm is first-class on
-   RDNA4, WMMA FA is upstream), but still measured, not assumed.
-4. Test, each on its own A/B: a pinned rdna-boosts release (RDNA2/3-focused;
-   upstream already ships the WMMA paths on RDNA4, so the fork's value there
-   is the MoE/MTP bits — lower priority than it was for the 7900); rock8
-   (explicitly targets gfx1201, including the RDNA4-only MXFP6/FP8 paths and
-   GDN fusion); ExLlamaV3 + TabbyAPI; SelfRef FP4 (RDNA3 Vulkan fork — only if
-   someone shows RDNA4 coverage).
+   RDNA4), but still measured, not assumed. Vulkan arm: RDNA4 reportedly
+   needs `RADV_DEBUG=nocompute` for performance (aguaishuo, Mesa 25.2.8).
+4. Test, each on its own A/B: a pinned rdna-boosts release — **primary**, the
+   WMMA flash-attn, chunked-GDN and k-quant VDR work was first built and
+   validated on RDNA4 (r335, 2026-11-21); llama-Frankenstein on top of the
+   same pinned rdna-boosts baseline (R9700-only patches: fp8 prefill
+   attention, hipBLASLt fp8 matmuls, GPU-resident spec loop; source-only,
+   [projects/README.md](../projects/README.md) has the measured numbers);
+   rock8 (targets gfx1201 incl. MXFP6/FP8, but stale since 2026-06-30);
+   ExLlamaV3 + TabbyAPI; SelfRef FP4 (RDNA3 Vulkan fork — only if someone
+   shows RDNA4 coverage). For reference rates, kr4ckhe4d/local-llm-benchmarks
+   measured the same card: Qwen3.8-27B UD-Q6_K + MTP 57 tok/s.
 5. Tune `-ub 2048`, draft depth, KV q8/q4, reasoning-effort medium + budget.
    Note llama.cpp draft-divergence on quantized targets (issue #25618, open):
    sanity-check greedy output against a no-speculation run.

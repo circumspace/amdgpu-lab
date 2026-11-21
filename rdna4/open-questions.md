@@ -12,10 +12,13 @@
 - **ROCm vs Vulkan on gfx1201.** ROCm is officially supported on this exact
   card and upstream HIP ships WMMA FA for RDNA4, so the RDNA3 conflict is
   expected to resolve toward ROCm — but it still gets its own A/B.
-- **RDNA boosts on RDNA4.** Upstream llama.cpp already has the WMMA and
-  RDNA4-tuned FA paths the fork contributed on RDNA2/3, so the fork's value
-  shrinks to the MoE/MTP pieces. A/B only if v1 numbers leave a gap. See
-  [Qwen3.6 results](../rdna2/benchmarks/qwen36.md) for the RDNA2 method.
+- **RDNA boosts on RDNA4.** The fork's WMMA flash-attn, chunked-GDN and
+  k-quant VDR work was first built and validated on RDNA4, and upstream's
+  RDNA4 WMMA derives from it — the fork is the primary stack, not a back-port
+  (r335, 2026-11-21, still active). A/B a pinned release against matched
+  upstream. See [Qwen3.6 results](../rdna2/benchmarks/qwen36.md) for the
+  RDNA2 method, and llama-Frankenstein as the measured add-on layer above it
+  (see [../projects/README.md](../projects/README.md)).
 - **Speculation on RDNA4.** Re-test DSpark and n-gram draft lengths and MTP.
   Seven-token DSpark drafts lost on RDNA2 and the published RDNA3 result went
   the other way; nothing transfers. Quantized-target draft divergence

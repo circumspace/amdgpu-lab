@@ -28,9 +28,9 @@ Prefill is compute-bound and separate: it wants WMMA and good launch geometry.
 |---|---|---|
 | Base engine | upstream llama.cpp, ROCm/HIP backend (all forks derive from it) | settle ROCm vs Vulkan on gfx1201 empirically |
 | Weights | IQ4_XS (safe), EXL3 (ExLlamaV3), or rotated low-bit via rock8 | the open rotation-quant pipeline below |
-| Low-bit kernels | [rock8](https://github.com/The-Monk/llama.cpp/releases/tag/rock8-v1) Q1_0/Q2_0 SWAR+dp4a; targets gfx1201 explicitly, with RDNA4-only MXFP6/FP8 paths (MIT) | RDNA4 tile/launch tuning |
-| Prefill | upstream WMMA/rocWMMA flash attention on RDNA4; rock8 GDN fusion + wide-FWHT blocks | whether rdna-boosts' extra MoE/GDN work still wins on RDNA4 |
-| Speculative | MTP (Qwen3.6 built-in) + ngram-mod (upstream) + DSpark/Markov drafter (rock8 `graft_mtp.py`) | draft depth/acceptance tuning; llama.cpp quantized-target draft divergence (#25618) may bite — verify greedy output |
+| Low-bit kernels | [rock8](https://github.com/The-Monk/llama.cpp/releases/tag/rock8-v1) Q1_0/Q2_0 SWAR+dp4a; targets gfx1201 explicitly, with RDNA4-only MXFP6/FP8 paths (MIT) — stale since 2026-06-30 | RDNA4 tile/launch tuning |
+| Prefill | rdna-boosts' WMMA flash attention and chunked GDN (first built and validated on RDNA4, and ahead of upstream there); rock8 GDN fusion + wide-FWHT blocks; Frankenstein's hipBLASLt fp8 prefill matmuls (R9700-only) | whether upstream's derived WMMA work has caught up to the fork on gfx1201 |
+| Speculative | MTP (Qwen3.6 built-in) + ngram-mod (upstream) + DSpark/Markov drafter (rock8 `graft_mtp.py`); DFlash2 (`z-lab/Qwen3.8-27B-DFlash2-GGUF`) — the drafter Frankenstein and kr4ckhe4d measure with on the R9700 | draft depth/acceptance tuning; llama.cpp quantized-target draft divergence (#25618) may bite — verify greedy output |
 | KV cache | q4_0 + kv-mean-center (public); or q8_0 | — |
 | Serving | llama-swap + the existing gateway | — |
 
