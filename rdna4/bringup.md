@@ -56,6 +56,8 @@ Specs: [r9700.md](specs/r9700.md).
 7. Check whether the official image sets `GGML_HIP_ROCWMMA_FATTN`; on RDNA4
    this may already be the default path.
 8. Quality checks: recall, mini50, SWE-bench-Live tasks or private PR replays.
+   Compare each speed result against the pre-arrival predictions in
+   [expectations.md](expectations.md) and correct them where reality differs.
 
 ## Target models
 

@@ -19,6 +19,7 @@ rdna4/                 Radeon AI PRO R9700 (gfx1201) — target card
   specs/               card facts
   benchmarks/          third-party numbers (RDNA3 reference retained)
   bringup.md           ordered bring-up plan for benchmark-host
+  expectations.md      pre-arrival per-model predictions, to compare with measurements
   open-questions.md    what's unresolved
 projects/              external projects inspected, with a verdict each
 firmware/              on-card firmware blocks; imported Astra PSP analysis
