@@ -4,8 +4,9 @@ AMD GPU inference experiments: running local LLMs on Radeon, plus the firmware
 and scheduler work around it. The source repository is
 [`circumspace/amdgpu-lab`](https://git.circum.space/circumspace/amdgpu-lab).
 
-Per-architecture work lives under `rdna2/` and `rdna4/`; everything that spans
-both sits at the top level.
+Hardware-specific material lives under `rdna2/`, `rdna3/` and `rdna4/`;
+cross-architecture research sits at the top level. A shared idea or project
+does not imply its kernels or benchmark results transfer unchanged.
 
 ## Layout
 
@@ -15,9 +16,10 @@ rdna2/                 RX 6700 XT (gfx1031) — current host
   runs/                Containerfiles and sweep scripts (reproducible)
   benchmarks/          measured numbers
   results/             verdicts and comparisons
+rdna3/                 RX 7900 XTX (gfx1100) — historical reference
+  benchmarks/          third-party RDNA3 results and estimates
 rdna4/                 Radeon AI PRO R9700 (gfx1201) — target card
   specs/               card facts
-  benchmarks/          third-party numbers (RDNA3 reference retained)
   bringup.md           ordered bring-up plan for benchmark-host
   expectations.md      pre-arrival per-model predictions, to compare with measurements
   open-questions.md    what's unresolved
@@ -36,12 +38,14 @@ docs/                  cross-cutting notes — Worm scheduler, Bonsai method
   [Qwen3.8 Flash Next experiment](rdna2/benchmarks/qwen38.md) is not deployed.
   Bonsai 27B fits with 110K context but is slower; see
   [bonsai-vs-qwen.md](rdna2/results/bonsai-vs-qwen.md).
-- **RDNA4 (R9700):** planned purchase, replacing the never-bought 7900 XTX
-  plan of 2026-10-25. Bring-up steps are in
+- **RDNA4 (R9700):** target card. Bring-up steps are in
   [rdna4/bringup.md](rdna4/bringup.md); the engine search space is in
   [rdna4/engine-design.md](rdna4/engine-design.md). The 32 GB card is
   expected to hold the existing IQ4_XS and serving context fully resident;
   that gets measured, not assumed.
+- **RDNA3 (7900 XTX):** never purchased; its [third-party benchmarks](rdna3/benchmarks/third-party.md)
+  and the explicitly identified firmware and scheduler research remain
+  references, not R9700 measurements.
 
 ## Two tracks
 

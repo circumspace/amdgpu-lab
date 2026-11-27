@@ -7,7 +7,7 @@ update — they map the PSP SVC surface, which the reimplementation goal needs
 on any generation, but the payload details do not carry to Navi 48 and the
 comparison work would have to be redone on the R9700's images.
 
-## Components on the 7900 XTX
+## Firmware blocks
 
 | Block | What it runs |
 |---|---|

@@ -7,8 +7,9 @@ Specs: [r9700.md](specs/r9700.md).
 ## Host facts
 
 - Ryzen 5 5600X, MSI B550-A PRO (MS-7C56, BIOS A.I1), bare metal.
-- Slot 1: PCIe 4.0 x16 from the CPU. The R9700 is PCIe 5.0 but runs at 4.0
-  without loss for inference. PCI_E3: PCIe 3.0 x4 via chipset, disabled when
+- Slot 1: PCIe 4.0 x16 from the CPU. The PCIe 5.0 R9700 runs at 4.0;
+  measure the effect on inference, especially if anything is offloaded.
+  PCI_E3: PCIe 3.0 x4 via chipset, disabled when
   M.2_2 is populated. (The board is **not** "2x PCIe 4.0" — an earlier pitch
   draft got this wrong.)
 - OS: Omarchy (Arch), bare metal. SDDM/Hyprland disabled to free VRAM.
@@ -17,16 +18,16 @@ Specs: [r9700.md](specs/r9700.md).
   kept as a second card.
 - RAM: 64 GiB dual-channel at 3200 MT/s, measured 2026-10-28; see
   [RDNA2 Qwen3.6 results](../rdna2/benchmarks/qwen36.md).
-- PSU: unknown, unreadable from software. User must read the label: the
-  R9700 needs 300 W at one 12V-2×6 connector — a PSU with a native 16-pin or
-  a 2×8-pin-to-16-pin adapter on a ≥600 W unit. Not the 800 W+ the 7900 XTX
-  would have wanted.
+- PSU: 750 W, confirmed from the invoice. The R9700 has 300 W board power
+  and one 12V-2×6 connector; AMD recommends a
+  [minimum 750 W PSU](https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html).
+  Verify the card's supported cabling and the PSU's available connectors.
 
 ## Before the card arrives
 
-- Read the PSU rating off the label; check for a native 12V-2×6 plug.
-- Case clearance is a non-issue now: the R9700 is dual-slot, 267 mm long —
-  under half the volume the 7900 XTX check assumed.
+- Check the PSU's available connectors and the card's supported 12V-2×6 cabling.
+- Check case clearance against the dimensions of the actual R9700 model;
+  it is a dual-slot card, but partner designs can differ.
 
 ## Bring-up, in order
 
@@ -36,12 +37,36 @@ Specs: [r9700.md](specs/r9700.md).
    the fit.
 2. Baseline on the official ROCm image. Pin the ROCm runtime version (open
    segfault reports on `hip-runtime-amd` 10.1-2.1).
+   Pin compiler and runtime separately: a Windows R9700 report measured
+   ROCm 10.1 compiler builds 1–3% slower than 10.0 with the same runtime,
+   and 10.2 still regressed at long context
+   ([TheRock#9990](https://github.com/ROCm/TheRock/issues/9990)); verify on
+   Linux rather than assuming the result transfers. Avalon recommends the
+   TheRock 10.2.0 gfx120X-all archive and explicit compiler and header paths
+   to avoid conflicting distro HIP headers.
 3. A/B ROCm vs Vulkan — lower stakes than on RDNA3 (ROCm is first-class on
    RDNA4), but still measured, not assumed. Vulkan arm: RDNA4 reportedly
-   needs `RADV_DEBUG=nocompute` for performance (aguaishuo, Mesa 25.2.8).
+   needs `RADV_DEBUG=nocompute` for performance (aguaishuo, Mesa 25.2.8; full
+   measured guide:
+   [aguaishuo/AMD-Radeon-AI-PRO-R9700-llama-cpp-Vulkan-MTP](https://github.com/aguaishuo/AMD-Radeon-AI-PRO-R9700-llama-cpp-Vulkan-MTP)).
+   Vulkan `mul_mat_vecq` dequant-hoist + 8-row blocking gives +13% aggregate at
+   8 slots, single-stream unchanged — upstream
+   [ggml-org/llama.cpp#31022](https://github.com/ggml-org/llama.cpp/pull/31022).
+   Pin the Vulkan build too: a submission-batching change caused a reported
+   7–16× regression on an R9700 with Mesa 26.1.6
+   ([llama.cpp#26679](https://github.com/ggml-org/llama.cpp/issues/26679)).
+   Re-check stock vLLM and SGLang as they evolve: the RDNA4 attention tables
+   in [vLLM#67445](https://github.com/vllm-project/vllm/pull/67445) are
+   still an open PR and opt-in; [SGLang#46900](https://github.com/sgl-project/sglang/issues/46900)
+   tracks RDNA CI and upstream support.
+   The packaged-ROCm vs source-built-TheRock vs Vulkan A/B itself is automated
+   with per-run provenance by
+   [seanwilliamcarroll/gpu-bench](https://github.com/seanwilliamcarroll/gpu-bench).
 4. Test, each on its own A/B: a pinned rdna-boosts release — **primary**, the
    WMMA flash-attn, chunked-GDN and k-quant VDR work was first built and
-   validated on RDNA4 (r335, 2026-11-21); llama-Frankenstein on top of the
+   validated on RDNA4; r360–r362 add per-device `--fit` FA-arena reserves,
+   native bf16 KV using gfx1201 bf16 MMA, and an exact top-k fast path
+   reported to improve MTP decode 4.3%; llama-Frankenstein on top of the
    same pinned rdna-boosts baseline (R9700-only patches: fp8 prefill
    attention, hipBLASLt fp8 matmuls, GPU-resident spec loop; source-only,
    [projects/README.md](../projects/README.md) has the measured numbers);
@@ -51,11 +76,40 @@ Specs: [r9700.md](specs/r9700.md).
    measured the same card: Qwen3.8-27B UD-Q6_K + MTP 57 tok/s.
 5. Tune `-ub 2048`, draft depth, KV q8/q4, reasoning-effort medium + budget.
    Note llama.cpp draft-divergence on quantized targets (issue #25618, open):
-   sanity-check greedy output against a no-speculation run.
-6. Check `power1_cap` reports 300 W and clocks hold under load.
+   sanity-check greedy output against a no-speculation run. MTP pays off per
+   concurrency, not just per model: on the 35B-A3B MoE it gave 133 tok/s with
+   one slot but made a 3-slot run 1.58× slower at ~50% acceptance
+   ([dad__vibes](https://x.com/dad__vibes/status/2114398619004739947)) —
+   sweep draft depth per slot count. Per-card dflash2-vs-mtp and
+   `--spec-draft-n-max` sweeps including an R9700:
+   [dspine thread](https://x.com/ItsmeAjayKV/status/2119671112179310653).
+   Sweep `-np` from 2 to 16 and size the queue from measured throughput and
+   latency. One R9700 Q4_K_M dense benchmark reported 29.5 tok/s at one
+   sequence, 127.3 at eight and 174.6 at sixteen with a threshold patch.
+   In [llama.cpp#29820](https://github.com/ggml-org/llama.cpp/issues/29820),
+   routing 5–8 column batches to MMQ instead of MMVQ improved eight-sequence
+   throughput 44%; the issue was stale-closed and tested on one card and
+   quant. Check current code, then A/B the threshold on our workloads before
+   considering an architecture-gated upstream fix.
+6. Check `power1_cap` reports 300 W and clocks hold under load, via
+   `amd-smi` (the rocm-smi successor): sample clocks, junction temp, power
+   and VRAM-in-use during every timed run, not once. Three reasons: a
+   config that "wins" because it throttled less must not be scored as a
+   kernel win; VRAM-in-use sanity-checks the resident-fit math in the
+   target-model section (35B + expert cache, Inkling's 30.6 GiB peak); and
+   continuous sampling is the only tool that could resolve confounds like
+   sly-radiance's unexplained prefill-only-vs-full-run gap (same junction
+   temp both arms, 5-7% apart). [gpu-bench](https://github.com/seanwilliamcarroll/gpu-bench)
+   already logs per-run amd-smi telemetry with llama-bench JSON — reuse its
+   provenance pattern for the harness. Then try LACT −50 mV at the same
+   cap — sly-radiance's host tuning; free headroom if clocks hold, no
+   kernel changes.
 7. Check whether the official image sets `GGML_HIP_ROCWMMA_FATTN`; on RDNA4
    this may already be the default path.
 8. Quality checks: recall, mini50, SWE-bench-Live tasks or private PR replays.
+   Run recall and greedy-output checks per backend, build and KV dtype:
+   [Modular#7482](https://github.com/modular/modular/issues/7482) reported
+   silently wrong bf16 flash attention on gfx1201 in a different stack.
    Compare each speed result against the pre-arrival predictions in
    [expectations.md](expectations.md) and correct them where reality differs.
 
@@ -67,6 +121,52 @@ becomes the default starting quant; Q5_K_M and IQ4_XS are the headroom
 fallbacks. ThinkingCap-Qwen3.8-27B (RCO 4.2bpw) is an alternative. More than
 90K compact is realistic now; re-measure instead of carrying the old cap.
 
+The bar for every other candidate is the daemon's current production:
+Qwen3.6-35B-A3B heretic IQ4_XS + DSpark on the 6700 XT — fresh code 60-67
+tok/s, 38 tok/s after a 117k prompt, 487 tok/s prefill at 117k, 27/50
+SWE-bench Verified Mini ([rdna2
+records](../rdna2/benchmarks/qwen36.md)). The guaranteed win is the same
+model fully resident: ~20 GiB IQ4_XS leaves ~10 GB for KV and the expert
+cache, and decode stops being host-RAM-bound (the daemon streams ~1.4
+GB/token over dual-channel DDR4, which is exactly what caps it at ~67
+tok/s). Expect 2.5-3.5× fresh decode [INFERENCE] with zero new-model risk —
+run this first, it re-anchors the bar upward before any model swap.
+
+For the first context sweep, configure 262,144 tokens with the production
+heretic IQ4_XS, q8 KV and DSpark. Record VRAM at load and under use, and
+measure prefill and decode at occupied depths of 32k, 128k and near 256k.
+Repeat with speculation off and on, and one slot separately from two; record
+actual per-slot context allocation, latency, aggregate throughput and any
+offload. Check recall and agent quality at depth before choosing a production
+window. The [model card](https://huggingface.co/Qwen/Qwen3.6-35B-A3B)
+states 262,144 native tokens; extension beyond that is not a fit or quality
+guarantee.
+
+R9700 reference: [AMDai's Q4_K_M sweep](https://amdai.net/qwen/) reports
+117.7 / 101.9 / 72.5 / 47.8 tok/s decode at short / 32k / 128k / 256k,
+respectively, with Vulkan, f16 KV and one slot. Its
+[256k run](https://amdai.net/results/local-desktop-20261012-2344-35b-q4km-1gpu-256k-llamacpp-f16/)
+reports 26.36 GiB on the inference GPU and 558.5 tok/s for a 2,048-token
+prefill at depth 259,968, not a fresh 256k prefill. It used one repetition,
+inferred no host offload and awaits re-verification after unstable system RAM;
+it does not establish heretic IQ4_XS, DSpark, two-slot fit or recall.
+Another [owner report](https://llamaperf.com/report/43554ac8-a2c8-41b0-8539-4a4f0882a254)
+configured 262,144 with Q5_K_M and q8 KV, reporting 84.5 tok/s decode and
+2,000 tok/s prefill, but did not specify occupied depth. A separate
+[ROCm benchmark](https://github.com/truelies444/amd-radeon-ai-pro-r9700-llama-cpp-rocm-benchmarks)
+reported 77.3 tok/s generation and 1,637 tok/s for a 32k prompt with
+UD-Q5_K_M and q8 KV; its benchmark shape differs.
+
+After the production baseline, locate the heretic BF16 source used for the
+current IQ4_XS and make a Q5_K_M GGUF from the same weights. Preserve and
+verify MTP support during conversion and test compatibility with the separate
+DSpark drafter. Compare the two quants at matched occupied depths, KV type,
+backend, speculation and slot count; measure VRAM, prefill, decode, recall and
+agent quality. If the BF16 source is unavailable, [heretic-gguf](https://github.com/MoriNoNushi/heretic-gguf)
+reports Qwen3.6-35B-A3B support for ablating an existing GGUF into an adapter
+or merged model, but that produces a different ablation, not an isolated
+quantization comparison; its R9700/ROCm behavior remains untested.
+
 Add [DaisyRose-27B](https://huggingface.co/RadixArk/DaisyRose-27B) as a
 second candidate: an RL-only Qwen3.8-27B finetune for long-horizon agent
 tasks (Terminal Bench 4.1 pass@1 12.0 vs base 5.6). bartowski IQ4_XS (14.3
@@ -75,6 +175,89 @@ llama.cpp build newer than 2026-11-12 (ROCm/HIP Gated DeltaNet state leak,
 #29092) and newer than 2026-10-23 (hybrid-arch instant-EOS beyond ~130k
 context, #27756); sampling must match the card's published settings
 (temperature 1.0, top_p 0.95, top_k 20, min_p 0) in thinking mode.
+
+Add [Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini)
+as a third candidate (TML, 2026-11-20): 26.4B MoE, 3.4B active, middle 12 of
+24 layers looped 3× (5.4B weight activations/token). Beats Qwen3.8-27B on
+agentic coding (DeepSWE 48.2 vs 42.2, SWE-bench Pro Hard 77.9 vs 73.8,
+PMPP-Hard 456 vs 263) and is built for multiple persistent agents on one
+card — the llama-swap multi-slot case. Two paths: original-precision
+NVFP4/MXFP8 (~20 GB) via
+[SGLang](https://github.com/Spizzerp/inkling-2-mini-r9700-sglang) (112-125
+tok/s code, ~30.6 GiB peak VRAM, tight) or
+[vllm-redshift](https://github.com/abhinand5/vllm-redshift) (196K ctx); or
+unsloth GGUFs under llama.cpp (loads in mainline since unsloth's 2026-11-23
+update; their build is up to 1.9× faster than mainline and ships a ROCm
+gfx103X prebuilt; measured elsewhere: 189 tok/s IQ3_XXS on a 9070 XT).
+Weaknesses: multi-turn chat, factuality (26B total). Measured on the
+6700 XT (2026-11-26, unsloth b12649-mix gfx103X build, llama.cpp): both
+fitting quants lose to the bar on every axis — the 3× looped middle makes
+decode compute-bound on RDNA2 and the ~160 tok/s bandwidth extrapolation
+never appears (same weights measure 189 tok/s IQ3_XXS on a 9070 XT, RDNA4).
+IQ3_XXS loads at 12,180 of 12,272 MiB only with `-c 16384` q8 KV and
+`-b 256 -ub 128` — the looped graph reserves ~1.45 GiB of compute at ub 512
+and OOMs; decode 40.8 fresh, 37.8 at 10k depth, prefill ~190, marker
+retrieval correct; no drafter or vision fits. Q2_K_XL (8.5 GiB) at 64k
+loads with 408 MiB spare (k-quant compute reserve is fatter: 3.9 GiB at ub
+512, 2.4 at ub 128): 42.0 fresh, 110 tok/s prefill at 33.6k, 35.6 decode at
+30k depth, marker retrieval correct. Serve with `--jinja`: raw /completion
+without the chat template returns garbage. Not a 6700 XT candidate; the
+R9700 paths above stand. Results:
+daemon `~/llm/eval/results/inkling2-20261126-114002/RESULTS-inkling2.md`.
+
+Also A/B [llama-inkling-2-mini](https://forge.dmz.skyfritt.net/ruben/llama-inkling-2-mini)
+against a matched upstream build: its Inkling-specific fusion, persistent
+layer-visit kernels, merged weights and multi-slot work target a 7900 XTX,
+not gfx1201. The author reports 92 tok/s prose and 255 tok/s aggregate at
+short context over six slots; neither number predicts R9700 performance.
+Pin its base and patch revision, check gfx1201 kernel coverage, model format
+and VRAM fit, and gate results on output/KLD and long-context recall.
+Its 128k needle test was 10/10; the 508k run was 6/10 with four answers
+truncated, so this is a retrieval smoke test, not a quality benchmark.
+
+Two more 27B-arch variants ride the same tooling and are cheap A/Bs:
+[Swift-1.5-Qwen3.8-27B](https://huggingface.co/tsaipifong/Swift-1.5-Qwen3.8-27b-MXFP4-GGUF)
+(heretic MXFP4, ~19 GB, thinks much less than base — fewer thinking tokens
+is agent wall-time; the checkpoint the vLLM stacks measure with) and
+[Nous Arete-27B](https://huggingface.co/NousResearch/Arete-27B)
+(post-train, 2026-11-06; verify it keeps the MTP layer).
+[Qwen3.8-Flash-Next](https://huggingface.co/Qwen/Qwen3.8-Flash-Next) fits
+only via Strata-style NVMe/RAM expert streaming (Shali12 measured 36 tok/s
+one worker, 50 combined, on this card + 64 GB RAM) — slower than the daemon
+bar, kept only as the hard-task quality option (93.9 Hard-Mode tool-calling
+vs 79.8 for the 27B). Also a cheap A/B:
+[Nanbeige4.3-33B](https://huggingface.co/Nanbeige/Nanbeige4.3-33B) (Apache 2.0,
+2026-10-24, dense llama-arch, GGUFs exist) — an agentic teacher model whose
+same-harness table puts it ahead of the 27B on agentic tasks (TB2.1 80.9 vs
+73.0, DeepSWE 65.5 vs 42.5); AA independently ties it with the 27B at 20
+("stronger terminal use, weaker knowledge"). Fits 32 GB at ~23 GB Q4 + q8 KV
+to ~64k, or 3-bit + q8 at 117k — the dense-attention KV is fat (104 GiB at
+512k). Same decode class as the 27B Q6_K but no MTP/DSpark drafter exists,
+so fresh-code speed loses to the 27B-with-MTP config; A/B it where
+speculation matters least (deep context, concurrency). Watch the announced
+distillation pipeline: a mid-size (8-20B) distill of this teacher would be
+the first plausible 12 GB daemon agent model.
+
+Watch for a Qwen4-27B/35B: no open weights as of 2026-11-24 (Qwen4-Max shipped
+API-only 2026-11-16; smaller open models promised without size, date or
+license). Same-arch point releases have brought large quality gains (3.6→3.8
+27B: SWE-bench Pro 53.5→61.7), and Qwen3.8-Flash-Next — the qwen4-arch preview
+(125B-A6B + 51B n-gram embeddings) — already runs on RDNA4. Three gates before
+switching: license (Flash-Next's requires a separate license for any inference
+service), real memory (the qwen4 lineage adds n-gram embedding tables; a "27B"
+may not fit 32 GB with a drafter), and arch support in the pinned builds.
+Drafter ecosystem (DSpark/DFlash2/MTP heads) is Qwen3.8-family, so expect the
+model to lead the tuned stack by weeks. Until then Qwen3.8-27B stays primary.
+Also watch
+[NariQ](https://huggingface.co/nari-labs/Qwen3.8-27B-NariQ-GGUF) (2026-11-20):
+trellis-coded 3/2.5/2 bpw quants of the 27B — 3-bit (10.1 GB) matches BF16 on
+long-horizon agentic tasks, the best quality-per-byte available. Not usable
+today on either rig: it requires Nari Labs' llama.cpp fork (CUDA-only, SM120-
+focused; AMD unsupported), KV/activations stay BF16, and the MTP module is
+not quantized (no spec decode). If it reaches stock llama.cpp with a HIP
+backend, the 3-bit file + full 262k context + drafter fits 32 GB at once, or
+a 35B and a 27B side by side; speed will be at-or-below the Q6_K config
+(~52% of bandwidth in their kernels), so it buys capacity, not tok/s.
 
 Production on the 6700 XT uses upstream llama.cpp (`draft-dspark,ngram-mod`,
 `n-max 256`). Compare it against the candidate configurations on the R9700.

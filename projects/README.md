@@ -21,7 +21,7 @@ hand yet.
 | nasone32/llama.cpp-RDNA3-7900xtx-opt | Unmerged PRs + older rdna-boosts, two-card focus | Skip. Stale since 2026-09-10 |
 | salvatoretrimarchi/llama.cpp_build_7900XTX | Tuned build for Qwen3.6-27B IQ4_XS, no speculation | Reference only |
 | lemonade-sdk/llamacpp-rocm | Prebuilt ROCm llama.cpp builds | Untested, KV-savings claim weakly sourced |
-| [kamm3r/exl3-rdna3-recipe](https://github.com/kamm3r/exl3-rdna3-recipe) | ExLlamaV3 1.6.3 ROCm wheels + TabbyAPI, no patches | **Promising.** Measure next to llama.cpp. Needs a glibc container; second stack |
+| [kamm3r/exl3-rdna3-recipe](https://github.com/kamm3r/exl3-rdna3-recipe) | ExLlamaV3 1.6.3 ROCm wheels + TabbyAPI, no patches | RDNA3 reference only; confirm gfx1201 support and compatible wheels before comparing on the R9700. Needs a glibc container; second stack |
 | tinygrad | Drives AMD without ROCm; tinybox used 6× 7900 XTX | Not benchmark-host's server: no OpenAI server for quantized GGUF / Qwen MoE. Experiment only |
 | vLLM on ROCm | Runs, but AMD tuning targets MI300; poor GGUF | Upstream: not pursued. RDNA4 TP=2 has open deadlock vllm#40980. Single-card RDNA4 works via the patched ports (see vllm-redshift above) |
 | syv-ai/HyperQwen | vLLM 0.31 for Qwen3.8-27B on one 24 GB NVIDIA | Rejected for AMD (CUDA-only). Became the case for a 3090 |
@@ -60,7 +60,7 @@ an MTP head onto a Bonsai target. Source-only (build `-DGGML_HIP=ON`, ROCm clang
 
 | Project | What it is | Verdict |
 |---|---|---|
-| tinygrad Worm | Persistent GPU scheduler, all 96 CUs | The direction. See [../docs/worm.md](../docs/worm.md) |
+| tinygrad Worm | Persistent GPU scheduler, tested on 96-CU 7900 XTX | Research reference; R9700 has 64 CUs. See [../docs/worm.md](../docs/worm.md) |
 | PSP reimplementation | Run our own code on the Platform Security Processor | Long bet; precondition for replacing any on-card firmware. See [../firmware/README.md](../firmware/README.md) |
 | Zagitta/gpu-unlock | Firmware unlock | Doesn't apply: the R9700 *is* the unlocked AI PRO variant of the 9070 XT, at its rated 300 W cap |
 

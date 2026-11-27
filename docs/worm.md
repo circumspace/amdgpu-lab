@@ -3,6 +3,8 @@
 Worm is a tinygrad experiment on the RX 7900 XTX. One kernel is dispatched at
 boot and never exits. It takes all 96 compute units and schedules all further
 work itself, in software written in tinygrad UOps.
+The R9700 has 64 CUs and approximately 640 GB/s bandwidth; the scheduler
+design is a research reference, not a measured R9700 implementation.
 
 ## Normal dispatch compared with Worm
 

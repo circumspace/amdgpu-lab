@@ -3,19 +3,22 @@
 - **Card purchase.** The 7900 XTX plan is replaced: a new Radeon AI PRO
   R9700 (RDNA4, gfx1201, 32 GB) at $1,299, see [specs/r9700.md](specs/r9700.md).
   A second is a separate decision.
-- **PSU rating.** Must be read off the hardware: the R9700 needs 300 W on one
-  12V-2×6 connector — much less than the 7900 XTX's 800 W+ guidance.
-- **Full GPU residency.** Qwen3.6 IQ4_XS is ~18 GB, so 32 GB should hold
-  weights, 128k context, the drafter, two slots and safe headroom all at once
-  — the RDNA2 constraint list mostly evaporates. Measure, don't assume: the
-  RDNA2 experience is that margins mispredict load peaks.
+- **PSU cabling.** The invoice confirms a 750 W PSU, matching AMD's
+  [minimum recommendation](https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html).
+  Check the PSU's connectors and the card's supported 12V-2×6 cabling.
+- **Full GPU residency and context.** Test Qwen3.6 heretic IQ4_XS at a
+  configured 262,144 tokens with q8 KV and DSpark, at 32k, 128k and near
+  256k occupied depth. Measure load and runtime VRAM, offload and recall,
+  with speculation on/off and one/two slots. A different Q4_K_M setup has
+  an R9700 near-256k report, subject to re-verification; our fit and quality
+  are unmeasured. See [bringup.md](bringup.md).
 - **ROCm vs Vulkan on gfx1201.** ROCm is officially supported on this exact
   card and upstream HIP ships WMMA FA for RDNA4, so the RDNA3 conflict is
   expected to resolve toward ROCm — but it still gets its own A/B.
 - **RDNA boosts on RDNA4.** The fork's WMMA flash-attn, chunked-GDN and
   k-quant VDR work was first built and validated on RDNA4, and upstream's
   RDNA4 WMMA derives from it — the fork is the primary stack, not a back-port
-  (r335, 2026-11-21, still active). A/B a pinned release against matched
+  (r362, 2026-11-25). A/B a pinned release against matched
   upstream. See [Qwen3.6 results](../rdna2/benchmarks/qwen36.md) for the
   RDNA2 method, and llama-Frankenstein as the measured add-on layer above it
   (see [../projects/README.md](../projects/README.md)).

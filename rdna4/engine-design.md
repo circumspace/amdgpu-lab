@@ -11,9 +11,9 @@ search space.
 Batch-1 decode is memory-bandwidth-bound: the rate is capped by
 `~644 GB/s ÷ resident footprint per token`. No engine beats that. The card
 trades bandwidth against capacity and software support: ~33% less bandwidth
-than the 7900 XTX this plan originally targeted, but 32 GB of VRAM lets the
-whole model resident, and upstream WMMA/rocWMMA paths are already tuned for
-RDNA4. The only levers:
+than the 7900 XTX this plan originally targeted; 32 GB of VRAM may allow
+the target model and serving state to remain resident. Measure fit and
+headroom. Upstream WMMA/rocWMMA paths target RDNA4. The levers:
 
 1. **Shrink the footprint** (quantization) — raises the ceiling and frees VRAM.
 2. **Skip forward passes** (speculative decoding) — fewer target runs per token.
@@ -38,12 +38,13 @@ Prefill is compute-bound and separate: it wants WMMA and good launch geometry.
 
 Bonsai's quality comes from Hadamard-rotation incoherence quant (QuaRot /
 SpinQuant family); prism's quantizer is closed, but the **technique is open**.
-QuaRot/SpinQuant are PyTorch, run on the R9700 via ROCm, and emit Hadamard-basis
-rotated weights — exactly what rock8's AMD kernels consume. So:
+QuaRot/SpinQuant use PyTorch to produce Hadamard-basis rotated weights.
+Test ROCm/gfx1201 support and memory requirements, then verify whether their
+output matches what rock8's AMD kernels consume:
 
 ```
-Qwen3.6 FP16 → QuaRot/SpinQuant (rotate + calibrate, on-GPU) → rotated low-bit
-             → rock8 HIP kernels (gfx1100)
+Qwen3.6 FP16 → QuaRot/SpinQuant (rotate + calibrate) → rotated low-bit
+             → rock8 HIP kernels (gfx1201, if compatible)
 ```
 
 This is Bonsai-class sub-4-bit **without** the proprietary quantizer. Feasibility
@@ -92,9 +93,9 @@ Potential iteration-speed gains need measurement on the card:
 - The 644 GB/s ceiling and WMMA prefill change the balance of decode vs
   prefill; measure the actual speedup and whether expert offload is still
   needed (32 GB suggests it is not).
-- 32 GB makes holding two variants concurrently much likelier than the 24 GB
-  plan assumed; still measure the context footprint before running parallel
-  A/B.
+- 32 GB may allow two small variants to coexist, but their combined weights,
+  KV caches and buffers must fit; the 18 GiB and 22 GiB candidates do not.
+  Measure the full footprint before attempting parallel A/B.
 - If evaluations are faster, use the time for a fuller suite and more repeats.
 - Fixed costs (model swap, scoring, SWE-bench harness, quantizer runs) don't
   scale with the GPU.

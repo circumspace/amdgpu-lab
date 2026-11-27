@@ -37,9 +37,12 @@ disappears regardless of engine.
 - Two slots cost ~40-50% each (31-33 vs 62 today). Residency removes the
   long-prompt starvation, not the concurrency cost.
 - One resident model: 18 GiB + 22 GiB do not co-exist; llama-swap still swaps.
-- 128k context is routine (~10.6 KB/token KV on the hybrid arch, q8 KV);
-  262k is the positional cap and only reachable with a host-archived
-  KV-memory scheme (NInfer), not vanilla llama.cpp.
+- Qwen3.6-35B-A3B has 262,144 native context. An R9700 owner reports
+  running Q4_K_M at near 256k using llama.cpp Vulkan and f16 KV, without
+  host-archived KV, though offload was inferred and the run awaits
+  re-verification after a RAM stability problem. Fit and quality for our
+  heretic IQ4_XS, q8 KV, DSpark and two slots remain unmeasured; see
+  [bringup.md](bringup.md).
 - Host RAM speed stops mattering once nothing is offloaded; PCIe 4.0 vs 5.0
   is irrelevant at batch 1.
 

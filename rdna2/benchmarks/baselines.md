@@ -30,7 +30,7 @@ offload on the R9700; this has not been measured.
   ngram-mod rewrites collapse to 48. Rejected.
 - **ngram-mod with experts in RAM:** −3–7% fresh code, ~3× faster rewrites. Kept.
 
-RDNA2 rejections do not carry to RDNA3 — the WMMA paths need their own A/B.
+RDNA2 rejections do not carry to RDNA4/gfx1201 — the WMMA paths need their own A/B.
 
 ## Where generation time goes (2026-10-26)
 
