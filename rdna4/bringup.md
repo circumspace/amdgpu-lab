@@ -35,8 +35,14 @@ Specs: [r9700.md](specs/r9700.md).
    supported. Measure VRAM headroom with the intended context, drafter and
    two slots — the old plan assumed 24 GB forced compromises; 32 GB changes
    the fit.
-2. Baseline on the official ROCm image. Pin the ROCm runtime version (open
-   segfault reports on `hip-runtime-amd` 10.1-2.1).
+   Start the clock, temperature, power and VRAM sampling described in step 6
+   before any timed run.
+2. Baseline the current production Qwen3.6-35B-A3B heretic IQ4_XS on the
+   official llama.cpp ROCm image, fully resident, before changing models.
+   Run the context and one-/two-slot sweep below with DSpark off and on;
+   check recall and greedy output before treating speed as a win.
+   Pin the ROCm runtime version (open segfault reports on
+   `hip-runtime-amd` 10.1-2.1).
    Pin compiler and runtime separately: a Windows R9700 report measured
    ROCm 10.1 compiler builds 1–3% slower than 10.0 with the same runtime,
    and 10.2 still regressed at long context
@@ -44,8 +50,10 @@ Specs: [r9700.md](specs/r9700.md).
    Linux rather than assuming the result transfers. Avalon recommends the
    TheRock 10.2.0 gfx120X-all archive and explicit compiler and header paths
    to avoid conflicting distro HIP headers.
-3. A/B ROCm vs Vulkan — lower stakes than on RDNA3 (ROCm is first-class on
-   RDNA4), but still measured, not assumed. Vulkan arm: RDNA4 reportedly
+3. A/B ROCm vs Vulkan on that same production model, at matched occupied
+   depths, KV dtype, speculation and slot count — lower stakes than on RDNA3
+   (ROCm is first-class on RDNA4), but still measured, not assumed.
+   Vulkan arm: RDNA4 reportedly
    needs `RADV_DEBUG=nocompute` for performance (aguaishuo, Mesa 25.2.8; full
    measured guide:
    [aguaishuo/AMD-Radeon-AI-PRO-R9700-llama-cpp-Vulkan-MTP](https://github.com/aguaishuo/AMD-Radeon-AI-PRO-R9700-llama-cpp-Vulkan-MTP)).
@@ -62,13 +70,31 @@ Specs: [r9700.md](specs/r9700.md).
    The packaged-ROCm vs source-built-TheRock vs Vulkan A/B itself is automated
    with per-run provenance by
    [seanwilliamcarroll/gpu-bench](https://github.com/seanwilliamcarroll/gpu-bench).
-4. Test, each on its own A/B: a pinned rdna-boosts release — **primary**, the
-   WMMA flash-attn, chunked-GDN and k-quant VDR work was first built and
-   validated on RDNA4; r360–r362 add per-device `--fit` FA-arena reserves,
-   native bf16 KV using gfx1201 bf16 MMA, and an exact top-k fast path
-   reported to improve MTP decode 4.3%; llama-Frankenstein on top of the
-   same pinned rdna-boosts baseline (R9700-only patches: fp8 prefill
-   attention, hipBLASLt fp8 matmuls, GPU-resident spec loop; source-only,
+4. Test engines before changing models, in this order. First, a pinned
+   rdna-boosts release on the production Qwen3.6 baseline — **primary**
+   low-disruption alternative. The WMMA flash-attn, chunked-GDN and k-quant
+   VDR work was first built and validated on RDNA4; r360–r362 add per-device
+   `--fit` FA-arena reserves, native bf16 KV using gfx1201 bf16 MMA, and an
+   exact top-k fast path reported to improve MTP decode 4.3%.
+
+   Next, [Loom](https://loom-fun.dev/) with its
+   [Qwen3.6-35B-A3B R9700 package](https://huggingface.co/loom-fun/ggml-org-Qwen3.6-35B-A3B-loom),
+   ahead of Frankenstein and the broader engine/model sweep. Its author
+   reports 210.4 tok/s short-context decode, 125.3 after 32k and 5,814 tok/s
+   prefill at 32k on R9700-class hardware with Q4_K_M + DFlash; these are
+   external measurements, not predictions for our heretic IQ4_XS + DSpark.
+   Compare identical supported weights without speculation first, then
+   each engine's best speculative setup. Establish heretic IQ4_XS
+   compatibility separately. The shipped R9700 preset caps context at
+   84,992 tokens: do not replace the 128k production window or claim 256k
+   support without measuring fit and recall. Require tools, vision,
+   concurrent requests and long-context quality before promotion.
+   Loom is a tech preview; native RDNA2 compilation is unsupported.
+
+   Then test the remaining candidates, each on its own A/B:
+   llama-Frankenstein on top of the same pinned rdna-boosts baseline
+   (R9700-only patches: fp8 prefill attention, hipBLASLt fp8 matmuls,
+   GPU-resident spec loop; source-only,
    [projects/README.md](../projects/README.md) has the measured numbers);
    rock8 (targets gfx1201 incl. MXFP6/FP8, but stale since 2026-06-30);
    ExLlamaV3 + TabbyAPI; SelfRef FP4 (RDNA3 Vulkan fork — only if someone

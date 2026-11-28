@@ -48,6 +48,10 @@ disappears regardless of engine.
 
 ## Comparison checklist for bring-up week
 
+This is a comparison checklist, not execution order. Follow
+[bringup.md](bringup.md): resident production Qwen3.6 first, stock ROCm vs
+Vulkan, pinned rdna-boosts, then Loom before the remaining engine/model trials.
+
 1. Stock upstream, Qwen3.8-27B UD-Q6_K, no speculation: 30-45 tok/s, or the
    ceiling arithmetic is wrong somewhere.
 2. Pinned rdna-boosts + DFlash2, same model: 55-75 tok/s; KLD sanity against
