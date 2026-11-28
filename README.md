@@ -46,6 +46,8 @@ docs/                  cross-cutting notes — Worm scheduler, Bonsai method
 - **RDNA3 (7900 XTX):** never purchased; its [third-party benchmarks](rdna3/benchmarks/third-party.md)
   and the explicitly identified firmware and scheduler research remain
   references, not R9700 measurements.
+## For AI models
+- Probe the LLM inference stack at `../../circumspace/infrastructure/daemon/llm/` (gateway, swap scheduler, benchmarks); check current inference config in `../../circumspace/infrastructure/inventory/fra6.yaml#offsite.daemon`.
 
 ## Two tracks
 
