@@ -117,6 +117,7 @@ Specs: [r9700.md](specs/r9700.md).
    throughput 44%; the issue was stale-closed and tested on one card and
    quant. Check current code, then A/B the threshold on our workloads before
    considering an architecture-gated upstream fix.
+   Include the [Loom-inspired experiments](#loom-inspired-experiments) below.
 6. Check `power1_cap` reports 300 W and clocks hold under load, via
    `amd-smi` (the rocm-smi successor): sample clocks, junction temp, power
    and VRAM-in-use during every timed run, not once. Three reasons: a
@@ -138,6 +139,45 @@ Specs: [r9700.md](specs/r9700.md).
    silently wrong bf16 flash attention on gfx1201 in a different stack.
    Compare each speed result against the pre-arrival predictions in
    [expectations.md](expectations.md) and correct them where reality differs.
+
+## Loom-inspired experiments
+
+Run these during the production-model baseline and early engine trials,
+before model swaps. Loom's
+[saved tuning records](https://huggingface.co/loom-fun/ggml-org-Qwen3.6-35B-A3B-loom/blob/main/llm_config.json)
+motivate the experiments; they do not establish R9700 optima.
+
+- **Resident speculation:** compare no speculation, ngram-only,
+  DSpark + ngram and DFlash on the fully resident production weights.
+  Earlier DFlash parity across the 6700 XT's RAM boundary is not an R9700
+  result. Match occupied context, KV dtype, prompts, sampling and slot count;
+  sweep draft depth per slot count rather than copying Loom's depth 3.
+  Check greedy output against no speculation and record acceptance, prefill,
+  decode, TTFT and end-to-end latency.
+- **Concurrency and occupancy gating:** at one, two and four active requests,
+  compare drafting always on with always off. On engines supporting runtime
+  occupancy gating, also test drafting only while one request is active,
+  disabling it when a second arrives and restoring it when occupancy falls.
+  Exercise those transitions without restarting or dropping requests.
+  Check output consistency and measure aggregate throughput, per-request
+  latency and starvation during a long prefill. Establish engine support
+  before treating this policy as a deployable setting.
+- **Prefill sizing:** sweep llama.cpp `-ub` 1024, 2048 and 4096 with `-b`
+  at least as large as `-ub`, holding other settings fixed. Measure both
+  prompt throughput and the latency imposed on another decoding request.
+  Loom's R9700 `prefill_capacity=2048` is a separate engine control, not a
+  direct translation to either llama.cpp flag.
+- **Residency versus context:** account separately for weights, drafter,
+  projector, KV and compute buffers at load and under use. Repeat the
+  one-/two-slot context sweep, recording actual per-slot capacity, offload
+  and spare VRAM. Loom's 84,992-token preset is a memory-budget choice, not
+  proof of an architectural 128k/256k limit.
+- **Loom runtime controls:** A/B its active-wait setting and fixed versus
+  elastic pool backing separately at the same model and memory budget.
+  Record CPU use, TTFT, request latency and peak VRAM as well as token rates;
+  distinguish startup allocation from steady-state performance.
+  Do not translate `completion_spin_ns` or `--pool_backing` into guessed
+  llama.cpp/HIP settings.
 
 ## Target models
 
