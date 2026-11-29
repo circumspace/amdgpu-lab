@@ -70,9 +70,11 @@ Specs: [r9700.md](specs/r9700.md).
    The packaged-ROCm vs source-built-TheRock vs Vulkan A/B itself is automated
    with per-run provenance by
    [seanwilliamcarroll/gpu-bench](https://github.com/seanwilliamcarroll/gpu-bench).
-4. Test engines before changing models, in this order. First, a pinned
-   rdna-boosts release on the production Qwen3.6 baseline — **primary**
-   low-disruption alternative. The WMMA flash-attn, chunked-GDN and k-quant
+4. Test production-model engines first, then model-specific stacks in this
+   order. First, a pinned
+   [rdna-boosts](https://github.com/stew675/llama-cpp-rdna-boosts) release on
+   the production Qwen3.6 baseline — **primary** low-disruption alternative.
+   The WMMA flash-attn, chunked-GDN and k-quant
    VDR work was first built and validated on RDNA4; r360–r362 add per-device
    `--fit` FA-arena reserves, native bf16 KV using gfx1201 bf16 MMA, and an
    exact top-k fast path reported to improve MTP decode 4.3%.
@@ -90,6 +92,45 @@ Specs: [r9700.md](specs/r9700.md).
    support without measuring fit and recall. Require tools, vision,
    concurrent requests and long-context quality before promotion.
    Loom is a tech preview; native RDNA2 compilation is unsupported.
+
+   Next, [Paiton](https://github.com/Eliovp-BV/paiton-vllm-plugin), ahead of
+   Frankenstein and the broader sweep: an early **model-specific** trial,
+   not a drop-in accelerator for the production heretic GGUF. Start with
+   [Qwen3.8-27B MXFP4 + DFlash2](https://github.com/Eliovp-BV/paiton-vllm-plugin/blob/main/models/Qwen3.8-MXFP4-DFlash2/README.md),
+   then [Inkling 2 Mini](https://github.com/Eliovp-BV/paiton-vllm-plugin/blob/main/models/Inkling-2-Mini/README.md)
+   default and `--fast`. The publisher reports 156 tok/s for Qwen MXFP4 at
+   short context and 87–98 tok/s for default Inkling across its temperature-1
+   prose/context matrix; these are different workloads, not our measurements.
+   Compare with the same source weights on another engine where supported;
+   otherwise score an engine/model combination, not an isolated engine win.
+   Keep Qwen 3-bit and Inkling `--w3` outside the initial promotion trials:
+   Paiton's Qwen 3-bit SWE-bench run solved 323/500 versus 390/500 for its
+   16-bit reference, and Inkling `--w3` additionally relaxes draft acceptance,
+   changing the sampling distribution. Inkling's default/`--fast` use the
+   publisher's expert weights and standard draft verification. Its advertised
+   1M context fits, but published long-context checks include loops and
+   exhausted reasoning budgets: prove recall and completed answers at our
+   intended depths before increasing the production window.
+   Use each model's exact pinned image/runtime; Qwen MXFP4 currently needs
+   image r5, while r6 serves only 3-bit. Adapt Docker launchers to rootless
+   Podman without changing their qualified dependencies. Paiton ships native
+   binaries from a proprietary compiler; record image and weight digests,
+   and retain a rollback image. Bind locally behind the existing gateway,
+   check tools, reasoning fields, vision, sampling-parameter compatibility
+   and one-/two-/four-request behavior. Keep optional RAM/SSD cache tiers off
+   initially; disk caches persist unencrypted prompt-derived state.
+
+   Next, [RDNA-FAST](https://github.com/serrynaimo/rdna-fast), a **secondary**
+   llama.cpp/ROCmFPX serving trial. Its shared-slot passes, recurrent-state
+   replay, SSD prompt cache and request priorities target long agent loops.
+   gfx1201 builds, but the published performance is from a Windows 7900 XT;
+   several RDNA4 fast paths have not run on the author's RDNA4 hardware.
+   Establish Linux/gfx1201 correctness with the same supported weights before
+   comparing speed; leave experimental FP8 prefill off initially. Measure
+   active-versus-idle slots and conversation restore latency, not just peak
+   decode. Treat SSD caching as a separate privacy-reviewed opt-in. Leave
+   `xhigh` preemption off for production trials: it can truncate a running
+   low-priority answer to reclaim KV room.
 
    Then test the remaining candidates, each on its own A/B:
    llama-Frankenstein on top of the same pinned rdna-boosts baseline
@@ -233,22 +274,15 @@ reports Qwen3.6-35B-A3B support for ablating an existing GGUF into an adapter
 or merged model, but that produces a different ablation, not an isolated
 quantization comparison; its R9700/ROCm behavior remains untested.
 
-Add [DaisyRose-27B](https://huggingface.co/RadixArk/DaisyRose-27B) as a
-second candidate: an RL-only Qwen3.8-27B finetune for long-horizon agent
-tasks (Terminal Bench 4.1 pass@1 12.0 vs base 5.6). bartowski IQ4_XS (14.3
-GiB) fits fully resident with the 0.9 GiB mmproj for vision. Requirements:
-llama.cpp build newer than 2026-11-12 (ROCm/HIP Gated DeltaNet state leak,
-#29092) and newer than 2026-10-23 (hybrid-arch instant-EOS beyond ~130k
-context, #27756); sampling must match the card's published settings
-(temperature 1.0, top_p 0.95, top_k 20, min_p 0) in thinking mode.
-
 Add [Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini)
-as a third candidate (TML, 2026-11-20): 26.4B MoE, 3.4B active, middle 12 of
+as the second candidate (TML, 2026-11-20): 26.4B MoE, 3.4B active, middle 12 of
 24 layers looped 3× (5.4B weight activations/token). Beats Qwen3.8-27B on
 agentic coding (DeepSWE 48.2 vs 42.2, SWE-bench Pro Hard 77.9 vs 73.8,
 PMPP-Hard 456 vs 263) and is built for multiple persistent agents on one
-card — the llama-swap multi-slot case. Two paths: original-precision
-NVFP4/MXFP8 (~20 GB) via
+card — the llama-swap multi-slot case. Prioritize Paiton's default and
+`--fast` original-expert-precision profiles described in step 4; benchmark
+them before treating the RDNA2 failure below as a model verdict. Other
+paths: original-precision NVFP4/MXFP8 (~20 GB) via
 [SGLang](https://github.com/Spizzerp/inkling-2-mini-r9700-sglang) (112-125
 tok/s code, ~30.6 GiB peak VRAM, tight) or
 [vllm-redshift](https://github.com/abhinand5/vllm-redshift) (196K ctx); or
@@ -280,6 +314,15 @@ Pin its base and patch revision, check gfx1201 kernel coverage, model format
 and VRAM fit, and gate results on output/KLD and long-context recall.
 Its 128k needle test was 10/10; the 508k run was 6/10 with four answers
 truncated, so this is a retrieval smoke test, not a quality benchmark.
+
+Add [DaisyRose-27B](https://huggingface.co/RadixArk/DaisyRose-27B) as the
+third candidate: an RL-only Qwen3.8-27B finetune for long-horizon agent
+tasks (Terminal Bench 4.1 pass@1 12.0 vs base 5.6). bartowski IQ4_XS (14.3
+GiB) fits fully resident with the 0.9 GiB mmproj for vision. Requirements:
+llama.cpp build newer than 2026-11-12 (ROCm/HIP Gated DeltaNet state leak,
+#29092) and newer than 2026-10-23 (hybrid-arch instant-EOS beyond ~130k
+context, #27756); sampling must match the card's published settings
+(temperature 1.0, top_p 0.95, top_k 20, min_p 0) in thinking mode.
 
 Two more 27B-arch variants ride the same tooling and are cheap A/Bs:
 [Swift-1.5-Qwen3.8-27B](https://huggingface.co/tsaipifong/Swift-1.5-Qwen3.8-27b-MXFP4-GGUF)
@@ -327,3 +370,42 @@ a 35B and a 27B side by side; speed will be at-or-below the Q6_K config
 
 Production on the 6700 XT uses upstream llama.cpp (`draft-dspark,ngram-mod`,
 `n-max 256`). Compare it against the candidate configurations on the R9700.
+
+## Separate media trial: MiniMax H3
+
+[Paiton's MiniMax H3](https://github.com/Eliovp-BV/paiton-vllm-plugin/blob/main/models/MiniMax-H3/README.md)
+adds local video with native stereo audio, not chat inference speed. Schedule
+it only after the LLM baseline and promotion checks, with exclusive GPU time:
+drain requests, unload the chat engine, run the media worker, then stop it and
+restore and health-check the chat stack. Do not assume both fit together.
+
+**License gate before downloading or running:** the
+[upstream H3 license](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE)
+excludes the EU, UK, US and South Korea from its territory grant. Obtain
+separate authorization where required; the Paiton maintainer's authorization
+does not establish ours. Quantization and Turbo adapters retain these terms.
+
+The v1.2 native runner is a release candidate with an HTTP API and an optional
+ComfyUI client. Its publisher reports 30.4 s for 124 frames at 864×480 with
+one image reference, Turbo4, weights already loaded, and 26.8 GiB peak VRAM.
+This is a separate path from the older v1.1 ComfyUI pipeline and its timings.
+Start with Turbo4 at that size; measure cold load, warm request latency,
+audio/video quality, prompt adherence and total driver VRAM at 300 W.
+The runner uses FP8 denoiser weights; Turbo4/Turbo8 are distillation choices,
+not quality-equivalent compiler speedups. Allow 51 GB for Turbo4 weights,
+2.9 GB for the image and room for outputs; Turbo8 adds 20.5 GB. The tested
+host has at least 64 GB RAM; pinning the text encoder needs about 41 GB
+available, otherwise the runner streams it from disk.
+
+Adapt the pinned Docker image to rootless Podman, keep the unauthenticated
+API on loopback behind access control, and serialize jobs. Validate the
+release's reference-input, resolution and packed-token limits; do not carry
+v1.1's standalone-audio support or limits over to v1.2.
+
+## Outside this host's bring-up
+
+[FastFlowLM](https://fastflowlm.com/) targets Ryzen AI's XDNA2 NPU and
+integrated GPU (Strix, Strix Halo, Kraken and Gorgon Point). Linux support
+does not make the 5600X + discrete R9700 a supported target. Keep it out of
+daemon's engine sweep; revisit for a Ryzen AI host or documented discrete
+R9700 support, not as an R9700 speed optimization today.
