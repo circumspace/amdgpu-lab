@@ -46,6 +46,20 @@ disappears regardless of engine.
 - Host RAM speed stops mattering once nothing is offloaded; PCIe 4.0 vs 5.0
   is irrelevant at batch 1.
 
+## Quality comparison
+
+Qwen3.8-27B beats Qwen3.6-35B-A3B on every coding benchmark (vendor-reported):
+
+| Benchmark | Qwen3.6-35B-A3B | Qwen3.8-27B | Delta |
+|---|---|---|---|
+| SWE-bench Pro | 49.5–53.5% | **61.7%** | +12 pts |
+| LiveCodeBench v6 | 80.4% | **90.3%** | +10 pts |
+| Terminal-Bench | 51.5 (v2.0) | **73.0 (v2.1)** | +21 (diff version) |
+
+Quantization quality plateau on Qwen3.8-27B is real — Q5, Q6, and Q8 cluster within noise on MBPP+ (56.9–59.3%). The Q4 penalty is ~2 points on MBPP+, modest relative to the ~10-point advantage over Qwen3.6. On HumanEval+ (164 problems) differences across all quants are within sampling noise.
+
+For context headroom on 32 GB: Qwen3.8-27B dense at Q4_K_M uses ~16.5 GB, leaving ~15.5 GB for KV cache and overhead — enough for 128K with q8_0 KV or 256K+ with q4_0 KV. The MoE Qwen3.6-35B-A3B at Q4_K_M takes ~22 GB, leaving only ~10 GB for context.
+
 ## Comparison checklist for bring-up week
 
 This is a comparison checklist, not execution order. Follow
