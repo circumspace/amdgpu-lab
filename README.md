@@ -36,6 +36,9 @@ docs/                  cross-cutting notes — Worm scheduler, Bonsai method
   [Qwen3.6 measurements](rdna2/benchmarks/qwen36.md) cover the RAM upgrade,
   speculation, backend comparisons and the rdna-boosts fork. The
   [Qwen3.8 Flash Next experiment](rdna2/benchmarks/qwen38.md) is not deployed.
+  [Qwen4-35B-A3B first trials](rdna2/benchmarks/qwen4.md) (2026-12-04): runs
+  correctly with CPU-offloaded experts; prefill at agentic depth is ~3.8×
+  slower than production Qwen3.6 — not a production candidate on this card.
   Bonsai 27B fits with 110K context but is slower; see
   [bonsai-vs-qwen.md](rdna2/results/bonsai-vs-qwen.md).
 - **RDNA4 (R9700):** target card. Bring-up steps are in

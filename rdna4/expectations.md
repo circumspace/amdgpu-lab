@@ -45,6 +45,14 @@ disappears regardless of engine.
   [bringup.md](bringup.md).
 - Host RAM speed stops mattering once nothing is offloaded; PCIe 4.0 vs 5.0
   is irrelevant at batch 1.
+- First Qwen4-35B-A3B trials on the 6700 XT (2026-12-04,
+  [qwen4.md](../rdna2/benchmarks/qwen4.md)): heretic IQ4_XS is the fastest
+  decoder measured of the four quants tried (16 tok/s with CPU-offloaded
+  experts), Vulkan beat day-0 ROCm ~2× on the QSA/GDN graph, fixed-depth MTP
+  loses outside copy-heavy work, and the 128k q8_0-KV window fits alongside
+  offloaded experts. On the R9700, full expert residency removes the
+  prefill-at-depth bottleneck (125 tok/s at 108k on the 6700 XT is the
+  offload cost, not a model limit).
 
 ## Quality comparison
 
