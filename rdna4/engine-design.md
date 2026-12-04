@@ -84,7 +84,29 @@ harness, and guardrails* do — which is most of the value. Runs accumulate into
   for a resident drafter + large KV; GDN fusion for the hybrid layers.
 - **v3 — research.** Persistent / megakernel to kill batch-1 launch overhead
   (Worm's lesson); high risk, likely tinygrad not llama.cpp.
-  See [../docs/worm.md](../docs/worm.md).
+  See [../docs/worm.md](../docs/worm.md). tinygrad is also the concrete
+  reference for driving gfx1201 without ROCm or Mesa: its AM driver is a
+  userspace driver binding a compute queue directly to the MEC (bypassing
+  MES), with its own RDNA ISA assembler/disassembler — and it is
+  RDNA4-first-class, since tinyboxes ship R9700s and are tinygrad's CI /
+  MLPerf platform. Caveats before treating it as a path: it wants the GPU
+  exclusively (unload `amdgpu`, or vfio-pci with `iommu=pt`), uses a single
+  compute queue, and is deliberately single-tenant — a narrow design, not a
+  general driver. Agent-driven kernel search is a demonstrated workflow
+  elsewhere (an LLM agent with an optimization skill produced a
+  hand-written sm_120a engine at 370-440 tok/s on a 5090 — single-post
+  anecdote, no repro); on the R9700 the workflow transfers but the number is
+  bandwidth-scaled to roughly a third, and the bar it must beat is already
+  measured: vllm-sly-radiance's 154 tok/s single-stream near the 644 GB/s
+  ceiling. The backend work does not transfer: sm_120a CUDA becomes
+  gfx1201 HIP/ROCm or Vulkan, with tinygrad's assembler and libr4d as
+  references for the ISA-level pieces. The workflow is now formalized
+  research (KernelAgent, PRAGMA, KernelPro, CuTeGen: agents that read
+  Nsight Compute metrics and iterate kernels, measured 1.28×→2.30× from
+  profiling feedback alone); SwizzlePerf ran the pattern on AMD MI300X
+  via L2-miss reasoning. Nobody has wired rocprof/amd-smi metric semantics
+  into one for RDNA4 — an open niche, since PRAGMA's profiler interface is
+  pluggable by design and Triton covers AMD codegen.
 
 ## Iteration speed on the R9700
 

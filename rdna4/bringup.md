@@ -138,10 +138,50 @@ Specs: [r9700.md](specs/r9700.md).
    GPU-resident spec loop; source-only,
    [projects/README.md](../projects/README.md) has the measured numbers);
    rock8 (targets gfx1201 incl. MXFP6/FP8, but stale since 2026-06-30);
-   ExLlamaV3 + TabbyAPI; SelfRef FP4 (RDNA3 Vulkan fork — only if someone
+   ExLlamaV3 + TabbyAPI;
+   [vllm-sly-radiance](https://github.com/SlyBase/vllm-sly-radiance) — prebuilt vLLM 0.32 / ROCm
+   10.1 image for gfx1201 with RDNA4 MXFP4 W4A8 kernels and DFlash2 spec decoding; runs the
+   Qwen3.8-27B heretic as MXFP4-GPTQ + DFlash2 drafter (k = 7), maintainer measured 154 tok/s
+   single-stream / 480 tok/s at 8 concurrent on an R9700 at 300 W;
+   [GGZ14/vllm-mxfp4](https://github.com/GGZ14/vllm-mxfp4) (codeberg
+   ggz14/radiance-vllm-mxfp4) — the other big containerized vLLM stack for
+   this card: MXFP4 gfx1201 GEMM/attention kernels, DFlash2 + MTP spec decode,
+   no host ROCm; [bkvargyas/r9700-stack](https://github.com/bkvargyas/r9700-stack)
+   — stock vLLM 0.33 + stock ROCm 10 with a runtime plugin, no fork, but
+   measured on an 8-card 210 W rig, so single-card numbers need re-measuring;
+   [Lucebox](https://github.com/Luce-Org/lucebox) — standalone engine,
+   Qwen3.8-27B + DFlash2 drafter measured 108.6 tok/s on one R9700, up to
+   227 tok/s single-stream code in their
+   [announcement](https://x.com/pupposandro/status/2092614392202313848);
+   Strata (MoE expert streaming; single-card R9700 setups documented in
+   [adiirfan/strata-r9700](https://github.com/adiirfan/strata-r9700); if
+   run, base it on [Seabraid's Strata patch
+   set](https://github.com/saltwater-research/seabraid) — Strata v0.2.15
+   plus an expert-cache clamp fix and opt-in DFlash2 tuning);
+   [ZINC](https://github.com/zolotukhin/zinc) — Vulkan engine with a public
+   same-file server-vs-llama.cpp harness on the R9700; ahead of llama.cpp on
+   Qwen3.8-27B (decode 104%, prefill 123%, overall 109%), 35B-A3B decode 151%,
+   medians with provenance on the [dashboard](https://zolotukhin.ai/zinc/benchmarks/);
+   SelfRef FP4 (RDNA3 Vulkan fork — only if someone
    shows RDNA4 coverage). For reference rates, kr4ckhe4d/local-llm-benchmarks
    measured the same card: Qwen3.8-27B UD-Q6_K + MTP 57 tok/s.
-5. Tune `-ub 2048`, draft depth, KV q8/q4, reasoning-effort medium + budget.
+   Single-card llama.cpp notes worth mining for settings:
+   [TheRealBluesun/llama.cpp-r9700-tuning](https://github.com/TheRealBluesun/llama.cpp-r9700-tuning)
+   (Vulkan, Qwen3.8-27B UD-Q4_K_XL + MTP n=3: 88 tok/s code vs 36 stock
+   Vulkan, with a KLD quant table — Q4_K_XL diverges 3× less than IQ4_XS for
+   6% more step time) and
+   [Shali12/r9700-flash-next-notes](https://github.com/Shali12/r9700-flash-next-notes)
+   (llama.cpp settings, tool-calling results; rdna-boosts r29/r30 needed
+   `GGML_SCHED_DEVGATHER=0` or output turned to garbage — check text before
+   quoting any speed). Curated index:
+   [1337hero/awesome-rdna](https://github.com/1337hero/awesome-rdna).
+5. Tune `-ub` (sweep 2048 and 4096 — sly-radiance measured the larger
+   prefill chunk better at 65k context), draft depth (DFlash2 k = 7 was the
+   measured optimum on this card: 124 tok/s vs 114 at k = 5, 92 at k = 3),
+   KV q8/q4, reasoning-effort medium + budget, and `preserve_thinking` on
+   for multi-turn tool loops (Qwen3.8 template feature: reasoning retained
+   in history at a KV cost — the agentic-quality lever Nanbeige's harness
+   uses).
    Note llama.cpp draft-divergence on quantized targets (issue #25618, open):
    sanity-check greedy output against a no-speculation run. MTP pays off per
    concurrency, not just per model: on the 35B-A3B MoE it gave 133 tok/s with
@@ -226,7 +266,10 @@ Qwen3.8-27B. Prefer a heretic GGUF that keeps the MTP layer (HauhauCS or
 cygnal) at Q6_K — at 32 GB the Q6_K (22 GiB) that did not fit the 24 GB plan
 becomes the default starting quant; Q5_K_M and IQ4_XS are the headroom
 fallbacks. ThinkingCap-Qwen3.8-27B (RCO 4.2bpw) is an alternative. More than
-90K compact is realistic now; re-measure instead of carrying the old cap.
+90K compact is realistic now; re-measure instead of carrying the old cap —
+a single-card Vulkan run with Q4_K_M + MTP decoded 18 tok/s with 247K
+context loaded, no cliff
+([dad__vibes, 2026-11-16](https://x.com/dad__vibes/status/2120048462758826024)).
 
 The bar for every other candidate is the daemon's current production:
 Qwen3.6-35B-A3B heretic IQ4_XS + DSpark on the 6700 XT — fresh code 60-67
