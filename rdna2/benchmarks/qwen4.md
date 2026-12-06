@@ -9,8 +9,12 @@ stated by the quant cards.
 
 Raw logs and probes: `~/llm/eval/results/qwen4-*` on benchmark-host. Model
 files verified by SHA-256 against the quantizers' published sums; the
-heretic SMX3_XL quant failed verification on three independent attempts
-(same 137 MiB overshoot twice) and is quarantined, so no SMX3 numbers.
+heretic SMX3_XL quant was dropped before verification: the publisher
+re-uploaded the file after release (new size 30,902,775,424 and hash
+`034db47f…`, replacing 30,759,407,232 / `b1e8d3f7…`), so our day-one fetch
+scripts verified against a stale hash and every attempt "failed" — the
+downloads themselves were fine. Dropped with the card trials; no SMX3
+numbers.
 
 ## Models tested
 
