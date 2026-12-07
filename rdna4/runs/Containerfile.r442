@@ -1,0 +1,3 @@
+FROM ghcr.io/stew675/llama-cpp-rdna-boosts:rocm-10.2-v18-81a22ceb7-r442
+COPY --from=localhost/llm-swap:262-b11804-pr30220-gfx1201 /usr/local/bin/llama-swap /usr/local/bin/llama-swap
+ENTRYPOINT ["/usr/local/bin/llama-swap", "--config", "/config/config.yaml", "--listen", ":8080", "--watch-config"]
