@@ -41,11 +41,15 @@ docs/                  cross-cutting notes — Worm scheduler, Bonsai method
   slower than production Qwen3.6 — not a production candidate on this card.
   Bonsai 27B fits with 110K context but is slower; see
   [bonsai-vs-qwen.md](rdna2/results/bonsai-vs-qwen.md).
-- **RDNA4 (R9700):** target card. Bring-up steps are in
+- **RDNA4 (R9700):** arrived 2026-12-07, installed in the daemon; production
+  runs on it after a gfx1201 rebuild (the old image was gfx1030-only and its
+  `HSA_OVERRIDE_GFX_VERSION` crashed the HSA runtime). First-load smoke:
+  [rdna4/benchmarks/first-load.md](rdna4/benchmarks/first-load.md) —
+  short-context decode 148–200 tok/s at 86–100% DSpark acceptance, fully
+  resident with ≈11 GiB headroom. The step-2 baseline sweep (depths, slots,
+  speculation A/B) is still pending per
   [rdna4/bringup.md](rdna4/bringup.md); the engine search space is in
-  [rdna4/engine-design.md](rdna4/engine-design.md). The 32 GB card is
-  expected to hold the existing IQ4_XS and serving context fully resident;
-  that gets measured, not assumed.
+  [rdna4/engine-design.md](rdna4/engine-design.md).
 - **RDNA3 (7900 XTX):** never purchased; its [third-party benchmarks](rdna3/benchmarks/third-party.md)
   and the explicitly identified firmware and scheduler research remain
   references, not R9700 measurements.

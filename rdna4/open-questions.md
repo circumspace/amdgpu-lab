@@ -1,8 +1,14 @@
 # Open questions
 
-- **Card purchase.** The 7900 XTX plan is replaced: a new Radeon AI PRO
-  R9700 (RDNA4, gfx1201, 32 GB) at $1,299, see [specs/r9700.md](specs/r9700.md).
-  A second is a separate decision.
+- **Card purchase.** Resolved: a new Radeon AI PRO R9700 (RDNA4, gfx1201,
+  32 GB) arrived 2026-12-07 and is installed in the daemon; first-load notes
+  in [benchmarks/first-load.md](benchmarks/first-load.md). A second is a
+  separate decision.
+- **Quadlet boot ordering.** All three LLM services started before
+  tailscaled had the IP up after the 2026-12-07 reboot; the gateway could
+  not bind 100.123.43.50:4000 and llama-swap died on the dependency, taking
+  production down until a manual restart. A gate on the tailscale address
+  (ExecStartPre wait or a network-online dependency) is missing.
 - **PSU cabling.** The invoice confirms a 750 W PSU, matching AMD's
   [minimum recommendation](https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html).
   Check the PSU's connectors and the card's supported 12V-2×6 cabling.
