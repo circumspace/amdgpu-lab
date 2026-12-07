@@ -1,0 +1,2 @@
+req0: decode 138.2 t/s, gen 17, wall 45.6s, recall True
+req1: decode 128.7 t/s, gen 17, wall 45.0s, recall True

@@ -13,14 +13,15 @@
   services auto-started, zero bind errors. A ~90 s boot stall remains from
   podman's network-online helper (`NetworkManager-wait-online.service` is
   masked; unmasking is the user's call).
-- **Two-slot prefill starvation (mechanism resolved).** The ~40× "dual-decode
-  collapse" at ≥64k was short answers decoding inside the other slot's
-  prefill; steady-state dual decode is ~80 tok/s combined at 64k×2 with spec.
-  `-ub 256` does not help; runtime occupancy gating is the named mitigation
-  and llama.cpp does not expose it — test on Loom/RDNA-FAST-style scheduling.
-  Separate and still true: combined-capacity thrash near 262k (keep ≥
-  batch-size headroom in the unified KV). See
-  [benchmarks/two-slot-collapse-2026-12-07.md](benchmarks/two-slot-collapse-2026-12-07.md).
+- **Two-slot prefill starvation — resolved on r442.** The baseline's ~40×
+  short-answer collapse and ~81 tok/s combined steady state are fixed by
+  rdna-boosts r442's prompt-admission scheduling: 64k×2 probe 138/130 tok/s
+  at `-ib 256`, long-gen ~194 combined. Promotion path: r442 + `-ib 256`.
+  The optional two-lane-prefill patch is untested (needs a source build).
+  Baseline-era details and the separate 262k capacity thrash (keep ≥
+  batch-size headroom in unified KV) remain in
+  [benchmarks/two-slot-collapse-2026-12-07.md](benchmarks/two-slot-collapse-2026-12-07.md)
+  and [benchmarks/r442-gates-2026-12-07.md](benchmarks/r442-gates-2026-12-07.md).
 - **Swap unload/load race.** A llama-swap model swap during the baseline
   tried to load 17.6 GiB while the previous model was still resident →
   device OOM, 502s until automatic retry. Transient, but worth a guard if
