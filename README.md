@@ -53,10 +53,12 @@ docs/                  cross-cutting notes — Worm scheduler, Bonsai method
   Step-3/4 A/B done:
   [rdna4/benchmarks/ab-2026-12-07.md](rdna4/benchmarks/ab-2026-12-07.md) —
   rdna-boosts r442 (ROCm 10.2) wins every depth (263.9 / 173.1 / 157.8 /
-  134.4 tok/s), Vulkan competitive at depth but not the promotion path;
-  quality gates and r442 concurrency features still to test. Remaining
-  steps per [rdna4/bringup.md](rdna4/bringup.md); engine search space in
-  [rdna4/engine-design.md](rdna4/engine-design.md).
+  134.4 tok/s); Vulkan competitive at depth but not the promotion path.
+  **r442 promoted to production** after passing all gates: greedy sanity,
+  concurrency (prompt admission + `-ib 256`), and mini50 29/50 vs the 27/50
+  reference ([rdna4/benchmarks/r442-gates-2026-12-07.md](rdna4/benchmarks/r442-gates-2026-12-07.md)).
+  Remaining steps per [rdna4/bringup.md](rdna4/bringup.md); engine search
+  space in [rdna4/engine-design.md](rdna4/engine-design.md).
 - **RDNA3 (7900 XTX):** never purchased; its [third-party benchmarks](rdna3/benchmarks/third-party.md)
   and the explicitly identified firmware and scheduler research remain
   references, not R9700 measurements.

@@ -106,3 +106,8 @@ competitive at 32k–128k but shallow prefill is half of ROCm; ROCm remains
 the promotion path. The rdna-boosts checklist item now has its first
 matched A/B; quality gates and the fork's prompt-admission/two-lane
 concurrency features remain before promotion.
+
+Quality gate (2026-12-07): mini50 on r442 production **29/50** vs the 27/50
+reference — no regression, 0 infra failures; r442 promoted. Agent pace
+~2.4 min/task vs ~6.3 historical. See
+[benchmarks/r442-gates-2026-12-07.md](benchmarks/r442-gates-2026-12-07.md).
