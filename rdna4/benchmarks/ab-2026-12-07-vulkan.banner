@@ -1,0 +1,44 @@
+radv: RADV_DEBUG=nocompute is deprecated and will be removed in future Mesa Releases.
+Please use RADV_QUEUE_DISABLE=compute instead.
+WARNING: radv is not a conformant Vulkan implementation, testing use only.
+warn: LLAMA_ARG_HOST environment variable is set, but will be overwritten by command line argument --host
+warn: LLAMA_ARG_PORT environment variable is set, but will be overwritten by command line argument --port
+0.00.072.772 I srv  llama_server: initializing ...
+0.00.072.784 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.073.835 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.075.576 I srv    load_model: loading model '/models/Qwen3.6-35B-A3B-heretic-MTP-IQ4_XS.gguf'
+0.00.583.446 W model has unused tensor blk.40.attn_norm.weight (size = 8192 bytes) -- ignoring
+0.00.583.452 W model has unused tensor blk.40.post_attention_norm.weight (size = 8192 bytes) -- ignoring
+0.00.583.467 W model has unused tensor blk.40.attn_q.weight (size = 8912896 bytes) -- ignoring
+0.00.583.478 W model has unused tensor blk.40.attn_k.weight (size = 557056 bytes) -- ignoring
+0.00.583.490 W model has unused tensor blk.40.attn_v.weight (size = 720896 bytes) -- ignoring
+0.00.583.510 W model has unused tensor blk.40.attn_output.weight (size = 4456448 bytes) -- ignoring
+0.00.583.523 W model has unused tensor blk.40.attn_q_norm.weight (size = 1024 bytes) -- ignoring
+0.00.583.526 W model has unused tensor blk.40.attn_k_norm.weight (size = 1024 bytes) -- ignoring
+0.00.583.528 W model has unused tensor blk.40.ffn_gate_inp.weight (size = 2097152 bytes) -- ignoring
+0.00.583.540 W model has unused tensor blk.40.ffn_down_exps.weight (size = 142606336 bytes) -- ignoring
+0.00.583.565 W model has unused tensor blk.40.ffn_gate_exps.weight (size = 142606336 bytes) -- ignoring
+0.00.583.579 W model has unused tensor blk.40.ffn_up_exps.weight (size = 142606336 bytes) -- ignoring
+0.00.583.592 W model has unused tensor blk.40.ffn_gate_inp_shexp.weight (size = 8192 bytes) -- ignoring
+0.00.583.605 W model has unused tensor blk.40.ffn_gate_shexp.weight (size = 557056 bytes) -- ignoring
+0.00.583.619 W model has unused tensor blk.40.ffn_up_shexp.weight (size = 557056 bytes) -- ignoring
+0.00.583.632 W model has unused tensor blk.40.ffn_down_shexp.weight (size = 557056 bytes) -- ignoring
+0.00.583.645 W model has unused tensor blk.40.nextn.eh_proj.weight (size = 4456448 bytes) -- ignoring
+0.00.583.659 W model has unused tensor blk.40.nextn.enorm.weight (size = 8192 bytes) -- ignoring
+0.00.583.662 W model has unused tensor blk.40.nextn.hnorm.weight (size = 8192 bytes) -- ignoring
+0.00.583.679 W model has unused tensor blk.40.nextn.shared_head_norm.weight (size = 8192 bytes) -- ignoring
+0.04.073.884 I cmn          init: llama threadpool init, n_threads = 6
+0.04.830.455 I common_speculative_init_result: loading draft model '/models/Qwen3.6-35B-A3B-DSpark-Q8_0.gguf'
+0.05.117.733 W load_hparams: Qwen-VL models require at minimum 1024 image tokens to function correctly on grounding tasks
+0.05.117.735 W load_hparams: if you encounter problems with accuracy, try adding --image-min-tokens 1024
+0.05.117.736 W load_hparams: more info: https://github.com/ggml-org/llama.cpp/issues/16842
+
+0.05.451.754 I srv    load_model: loaded multimodal model, '/models/mmproj-F16.gguf'
+0.05.451.781 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 262144, kv_unified = 'true'
+0.05.452.570 I common_speculative_impl_draft_dflash: adding speculative implementation 'draft-dspark'
+0.05.452.571 I common_speculative_impl_draft_dflash: - n_max=3, n_min=0, p_min=0.00
+0.05.452.572 I common_speculative_impl_draft_dflash: - block_size=8, mask_token_id=248077, n_extract=5
+0.05.452.575 I common_speculative_impl_draft_dspark: - sample_from_anchor=true, has_markov_context=false
+0.05.452.702 I init: DFlash target features via device buffer
+0.05.556.548 I srv  server_run_i: model loaded
+0.05.556.806 I srv  server_on_li: listening on http://0.0.0.0:8080

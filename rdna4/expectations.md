@@ -97,3 +97,12 @@ starvation of short answers, with steady dual decode ~80 tok/s combined at
 64k×2 — see
 [benchmarks/two-slot-collapse-2026-12-07.md](benchmarks/two-slot-collapse-2026-12-07.md).
 262k fit and recall: confirmed.
+
+Step-3/4 A/B same day ([benchmarks/ab-2026-12-07.md](benchmarks/ab-2026-12-07.md)):
+rdna-boosts v18-r442 on ROCm 10.2 beats the baseline at every depth
+(263.9 / 173.1 / 157.8 / 134.4 tok/s at 1k / 32k / 128k / 240k) with *lower*
+draft acceptance — a kernel win, not a draft win. Vulkan decode is
+competitive at 32k–128k but shallow prefill is half of ROCm; ROCm remains
+the promotion path. The rdna-boosts checklist item now has its first
+matched A/B; quality gates and the fork's prompt-admission/two-lane
+concurrency features remain before promotion.

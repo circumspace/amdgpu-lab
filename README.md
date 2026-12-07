@@ -50,8 +50,12 @@ docs/                  cross-cutting notes — Worm scheduler, Bonsai method
   recall verified. Two-slot deep "collapse" resolved as prefill starvation
   ([rdna4/benchmarks/two-slot-collapse-2026-12-07.md](rdna4/benchmarks/two-slot-collapse-2026-12-07.md));
   steady dual decode ~80 tok/s combined at 64k×2, occupancy gating untested.
-  Remaining bring-up steps (Vulkan A/B, engine trials) per
-  [rdna4/bringup.md](rdna4/bringup.md); engine search space in
+  Step-3/4 A/B done:
+  [rdna4/benchmarks/ab-2026-12-07.md](rdna4/benchmarks/ab-2026-12-07.md) —
+  rdna-boosts r442 (ROCm 10.2) wins every depth (263.9 / 173.1 / 157.8 /
+  134.4 tok/s), Vulkan competitive at depth but not the promotion path;
+  quality gates and r442 concurrency features still to test. Remaining
+  steps per [rdna4/bringup.md](rdna4/bringup.md); engine search space in
   [rdna4/engine-design.md](rdna4/engine-design.md).
 - **RDNA3 (7900 XTX):** never purchased; its [third-party benchmarks](rdna3/benchmarks/third-party.md)
   and the explicitly identified firmware and scheduler research remain
