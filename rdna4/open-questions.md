@@ -7,8 +7,10 @@
 - **Quadlet boot ordering.** All three LLM services started before
   tailscaled had the IP up after the 2026-12-07 reboot; the gateway could
   not bind 100.123.43.50:4000 and llama-swap died on the dependency, taking
-  production down until a manual restart. A gate on the tailscale address
-  (ExecStartPre wait or a network-online dependency) is missing.
+  production down until a manual restart. Fixed same day: `ExecStartPre`
+  gates on the gateway (tailscale address present) and swap-build (DNS up),
+  `TimeoutStartSec=600`. Verification on a real boot is pending — the host
+  needs a physical disk unlock, so the next user-attended boot is the test.
 - **PSU cabling.** The invoice confirms a 750 W PSU, matching AMD's
   [minimum recommendation](https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html).
   Check the PSU's connectors and the card's supported 12V-2×6 cabling.

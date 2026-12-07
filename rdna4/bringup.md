@@ -12,6 +12,10 @@ Specs: [r9700.md](specs/r9700.md).
   PCI_E3: PCIe 3.0 x4 via chipset, disabled when
   M.2_2 is populated. (The board is **not** "2x PCIe 4.0" — an earlier pitch
   draft got this wrong.)
+- **Disk encrypted; boot needs a physical keyboard unlock.** Never reboot
+  this host remotely without the user present at the console — a remote
+  reboot strands it at the unlock prompt, offline, until someone types the
+  passphrase. (Learned the hard way 2026-12-07.)
 - OS: Omarchy (Arch), bare metal. SDDM/Hyprland disabled to free VRAM.
 - Stack: rootless podman quadlets, llama-swap, Python gateway, `llm-llama`.
 - Current GPU: RX 6700 XT Red Devil, 12 GB, run as gfx1030. To be sold, not

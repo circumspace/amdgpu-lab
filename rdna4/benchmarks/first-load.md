@@ -15,7 +15,7 @@ real measurements; this records what changed to make the card serve at all.
 
 ## What had to change (production stack, not a benchmark build)
 
-The daemon's self-built image (`localhost/llm-swap:262-b11804-pr30220`,
+The daemon's self-built image (then `localhost/llm-swap:262-b11804-pr30220`,
 llama.cpp `c7fc5094` + pr-30220 patch on `rocm/dev-ubuntu-24.04:7.2.1`)
 compiled HIP code objects for **gfx1030 only**, and the quadlet carried
 `HSA_OVERRIDE_GFX_VERSION=10.3.0` from the 6700 XT. On the R9700 that loaded
@@ -35,10 +35,17 @@ Changes, with `.pre-r9700` backups in the same directories:
    experts into system RAM; the 32 GB card does not. Everything else
    (131072 ctx, q8_0 KV, DSpark + ngram-mod, `-ctxcp 4`) unchanged.
 
-Separately, all three quadlets deadlocked at the reboot because they started
-before tailscale had the IP up (gateway publishes on 100.123.43.50);
-restarting them after the IP existed was sufficient. The boot-order fragility
-is unresolved — see [../open-questions.md](../open-questions.md).
+Separately, all three quadlets deadlocked at the first reboot because they
+started before tailscale had the IP up (gateway publishes on 100.123.43.50).
+Fixed with `ExecStartPre` gates (gateway: tailscale address present;
+swap-build: DNS up) and verified on the attended boot at 12:57: all services
+auto-started, zero bind errors. A ~90 s boot stall remains from podman's
+network-online helper because `NetworkManager-wait-online.service` is masked.
+
+Provenance: the rebuilt image is tagged
+`localhost/llm-swap:262-b11804-pr30220-gfx1201`; the previous gfx1030 build is
+kept as `…-pr30220-gfx1030` for rollback, and the ambiguous untagged name was
+removed.
 
 ## First load
 
