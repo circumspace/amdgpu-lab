@@ -92,6 +92,8 @@ single-slot decode 184 / 126.8 / 88.8 / 64.9 tok/s at 1k / 32k / 128k / 240k;
 the 90–130 prediction was depth-unspecified and holds at 32k, shallow beat
 it. Prefill 3000+ held to 32k, then 2234 / 1526 at 128k / 240k. Speculation
 worth 1.9–2.3× at all depths. Two-slot cost was better than the 40–50%
-prediction at ≤32k (16–35%) but deep simultaneous decode collapses ~40×
-(≥64k per slot) — a pathology no prediction covered; see
-[open-questions.md](open-questions.md). 262k fit and recall: confirmed.
+prediction at ≤32k (16–35%); the apparent deep collapse resolved as prefill
+starvation of short answers, with steady dual decode ~80 tok/s combined at
+64k×2 — see
+[benchmarks/two-slot-collapse-2026-12-07.md](benchmarks/two-slot-collapse-2026-12-07.md).
+262k fit and recall: confirmed.

@@ -45,3 +45,8 @@ per run, incl. telemetry peaks and recall) and `summary.md`.
   wall time and VRAM are printed separately and excluded from timed runs.
 - 262144 configured context with q8_0 KV is a fit hypothesis (~11 GiB
   headroom was measured at 128k); the load-time VRAM print is the test.
+- Concurrent runs automatically use a long generation (≥2048 tokens, essay
+  prompt): a short answer decodes entirely inside the other slot's prefill
+  and measures starvation, not steady-state dual decode. Per-request timings
+  are recorded in `per_request`; a 502 (llama-swap unload/load race) is
+  retried once after 15 s.

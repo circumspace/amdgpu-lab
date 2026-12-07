@@ -65,3 +65,60 @@
     capabilities:
       tools: true
       context: 262144
+  sweep262-np2-nospec:
+    timeouts:
+      responseHeader: 0
+    name: np2 spec OFF (collapse isolation)
+    description: Collapse isolation variant.
+    cmd: '${server} --load-mode none -m /models/Qwen3.6-35B-A3B-heretic-MTP-IQ4_XS.gguf --alias sweep262-np2-nospec
+
+      --mmproj /models/mmproj-F16.gguf --no-mmproj-offload --image-max-tokens 1024
+
+      -c 262144 -ctk q8_0 -ctv q8_0 -b 2048 -ub 1024
+
+      --reasoning-preserve --reasoning-budget 2048 --cache-ram 6144
+
+      -np 2 -kvu -ctxcp 4
+
+      '
+    capabilities:
+      tools: true
+      context: 262144
+  sweep262-np2-nokvu:
+    timeouts:
+      responseHeader: 0
+    name: np2 spec on, NO unified KV (collapse isolation)
+    description: Collapse isolation variant.
+    cmd: '${server} --load-mode none -m /models/Qwen3.6-35B-A3B-heretic-MTP-IQ4_XS.gguf --alias sweep262-np2-nokvu
+
+      --mmproj /models/mmproj-F16.gguf --no-mmproj-offload --image-max-tokens 1024
+
+      -c 262144 -ctk q8_0 -ctv q8_0 -b 2048 -ub 1024
+
+      --reasoning-preserve --reasoning-budget 2048 --cache-ram 6144
+
+      --spec-type draft-dspark,ngram-mod --spec-ngram-mod-n-max 256 --spec-ngram-mod-n-match 64 -md /models/Qwen3.6-35B-A3B-DSpark-Q8_0.gguf -ngld 99 --spec-draft-n-ubatch 256 -ctkd q8_0 -ctvd q8_0 -np 2 -ctxcp 4
+
+      '
+    capabilities:
+      tools: true
+      context: 262144
+  sweep262-np2-ub256:
+    timeouts:
+      responseHeader: 0
+    name: np2 spec on, ub 256 (starvation mitigation)
+    description: Smaller prefill chunks to reduce decode starvation under concurrency.
+    cmd: '${server} --load-mode none -m /models/Qwen3.6-35B-A3B-heretic-MTP-IQ4_XS.gguf --alias sweep262-np2-ub256
+
+      --mmproj /models/mmproj-F16.gguf --no-mmproj-offload --image-max-tokens 1024
+
+      -c 262144 -ctk q8_0 -ctv q8_0 -b 2048 -ub 256
+
+      --reasoning-preserve --reasoning-budget 2048 --cache-ram 6144
+
+      --spec-type draft-dspark,ngram-mod --spec-ngram-mod-n-max 256 --spec-ngram-mod-n-match 64 -md /models/Qwen3.6-35B-A3B-DSpark-Q8_0.gguf -ngld 99 --spec-draft-n-ubatch 256 -ctkd q8_0 -ctvd q8_0 -np 2 -kvu -ctxcp 4
+
+      '
+    capabilities:
+      tools: true
+      context: 262144

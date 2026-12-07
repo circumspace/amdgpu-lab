@@ -13,15 +13,14 @@
   services auto-started, zero bind errors. A ~90 s boot stall remains from
   podman's network-online helper (`NetworkManager-wait-online.service` is
   masked; unmasking is the user's call).
-- **Two-slot deep dual-decode collapse.** With `-np 2 -kvu` and DSpark,
-  simultaneous decode at ≥64k occupied depth per slot falls to ~2–3 tok/s
-  (32k: 106 tok/s per stream, normal). No KV warnings; draft acceptance
-  normal — step-time pathology, mechanism unknown. Separate from the
-  combined-capacity thrash near 262k (explicit KV free-space errors; keep
-  ≥ batch-size headroom). Test the occupancy-gating policy from
-  [bringup.md](bringup.md) (draft only while one request active) and
-  spec-off two-slot as the A/B. Measured 2026-12-07,
-  [benchmarks/baseline-2026-12-07.md](benchmarks/baseline-2026-12-07.md).
+- **Two-slot prefill starvation (mechanism resolved).** The ~40× "dual-decode
+  collapse" at ≥64k was short answers decoding inside the other slot's
+  prefill; steady-state dual decode is ~80 tok/s combined at 64k×2 with spec.
+  `-ub 256` does not help; runtime occupancy gating is the named mitigation
+  and llama.cpp does not expose it — test on Loom/RDNA-FAST-style scheduling.
+  Separate and still true: combined-capacity thrash near 262k (keep ≥
+  batch-size headroom in the unified KV). See
+  [benchmarks/two-slot-collapse-2026-12-07.md](benchmarks/two-slot-collapse-2026-12-07.md).
 - **Swap unload/load race.** A llama-swap model swap during the baseline
   tried to load 17.6 GiB while the previous model was still resident →
   device OOM, 502s until automatic retry. Transient, but worth a guard if

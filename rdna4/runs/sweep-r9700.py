@@ -35,6 +35,12 @@ QUESTION = (
     "\n\nQuestion: What is the secret passcode mentioned above? "
     "Answer with just the passcode.\nAnswer:"
 )
+LONG_QUESTION = (
+    "\n\nQuestion: What is the secret passcode mentioned above? State it in "
+    "the first sentence, then write a detailed 1500-word technical essay "
+    "about persistent GPU kernels, covering scheduling, memory residency "
+    "and command processors.\nAnswer:"
+)
 
 
 def post(url, payload, timeout):
@@ -62,13 +68,13 @@ def calibrate(base, model, timeout):
     return (n2 - n1) / (l2 - l1)
 
 
-def build_prompt(target, tag, tpc):
+def build_prompt(target, tag, tpc, question=QUESTION):
     """Filler + needle at ~10% + question, sized to ~target prompt tokens."""
     needle = NEEDLE.format(tag=tag)
-    need = max(target - (len(QUESTION) + len(needle)) * tpc, len(FILLER) * tpc)
+    need = max(target - (len(question) + len(needle)) * tpc, len(FILLER) * tpc)
     body = (FILLER * (int(need / tpc / len(FILLER)) + 1))[: int(need / tpc)]
     cut = len(body) // 10
-    return body[:cut] + needle + " " + body[cut:] + QUESTION, needle
+    return body[:cut] + needle + " " + body[cut:] + question, needle
 
 
 class Telemetry:
@@ -146,7 +152,12 @@ def find_card():
 
 def run_one(base, model, depth, gen, concurrent, card, timeout, tpc):
     tag = f"{int(time.time())}-{depth}"
-    prompt, needle = build_prompt(depth, tag, tpc)
+    # Concurrent runs need a long generation: a short answer decodes entirely
+    # inside the other slot's prefill and measures starvation, not dual decode.
+    question = LONG_QUESTION if concurrent > 1 else QUESTION
+    if concurrent > 1:
+        gen = max(gen, 2048)
+    prompt, needle = build_prompt(depth, tag, tpc, question)
     payload = {
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
@@ -158,10 +169,17 @@ def run_one(base, model, depth, gen, concurrent, card, timeout, tpc):
 
     def worker(i):
         t0 = time.monotonic()
-        try:
-            results[i] = post(base + "/v1/chat/completions", payload, timeout)
-        except Exception as e:  # noqa: BLE001 - record, don't abort sweep
-            results[i] = {"error": str(e)}
+        for attempt in range(2):
+            try:
+                results[i] = post(base + "/v1/chat/completions", payload, timeout)
+                break
+            except Exception as e:  # noqa: BLE001 - record, don't abort sweep
+                # 502 = llama-swap unload/load race; one delayed retry.
+                if attempt == 0 and "502" in str(e):
+                    time.sleep(15)
+                    continue
+                results[i] = {"error": str(e)}
+                break
         walls[i] = time.monotonic() - t0
 
     with Telemetry(card) as tel:
@@ -194,6 +212,14 @@ def run_one(base, model, depth, gen, concurrent, card, timeout, tpc):
         rec["recall_ok"] = all(
             passcode in (r["choices"][0]["message"].get("content") or "")
             for r in ok)
+        rec["per_request"] = [
+            {"decode_tps": round(r["timings"]["predicted_per_second"], 1),
+             "prompt_tokens": r["timings"]["prompt_n"],
+             "gen_tokens": r["timings"]["predicted_n"],
+             "draft_n": r["timings"].get("draft_n"),
+             "draft_accepted": r["timings"].get("draft_n_accepted"),
+             "wall_s": round(walls[i], 2)}
+            for i, r in enumerate(results) if r and "error" not in r]
     return rec
 
 

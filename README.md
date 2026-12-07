@@ -47,8 +47,9 @@ docs/                  cross-cutting notes — Worm scheduler, Bonsai method
   [rdna4/benchmarks/baseline-2026-12-07.md](rdna4/benchmarks/baseline-2026-12-07.md)
   — single-slot decode 184 / 126.8 / 88.8 / 64.9 tok/s at 1k / 32k / 128k /
   240k occupied depth, speculation worth 1.9–2.3×, 262k window fit and
-  recall verified. Two-slot deep dual-decode collapses (~2–3 tok/s at
-  ≥64k per slot) — open question, gating any wider production window.
+  recall verified. Two-slot deep "collapse" resolved as prefill starvation
+  ([rdna4/benchmarks/two-slot-collapse-2026-12-07.md](rdna4/benchmarks/two-slot-collapse-2026-12-07.md));
+  steady dual decode ~80 tok/s combined at 64k×2, occupancy gating untested.
   Remaining bring-up steps (Vulkan A/B, engine trials) per
   [rdna4/bringup.md](rdna4/bringup.md); engine search space in
   [rdna4/engine-design.md](rdna4/engine-design.md).
