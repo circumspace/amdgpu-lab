@@ -3,12 +3,11 @@ set -u
 cd ~/llm/eval/swebench
 OUT=runs/mini50-r442
 mkdir -p $OUT
-echo "$(date +%T) waiting for 10 idle minutes"
-idle=0
-while [ $idle -lt 10 ]; do
+echo "$(date +%T) checking for active requests"
+while :; do
   n=$(curl -s 100.123.43.50:4000/gateway/metrics | awk '/^llm_gateway_requests_in_flight/ {s+=$2} END {print (NR ? s+0 : "down")}')
-  [ "$n" = 0 ] && idle=$((idle+1)) || idle=0
-  sleep 60
+  [ "$n" = 0 ] && break
+  echo "busy ($n in flight), rechecking in 30s"; sleep 30
 done
 echo "$(date +%T) starting agent on 50 tasks"
 .venv/bin/mini-extra swebench --subset MariusHobbhahn/swe-bench-verified-mini --split test \
