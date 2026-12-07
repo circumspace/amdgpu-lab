@@ -43,12 +43,14 @@ docs/                  cross-cutting notes — Worm scheduler, Bonsai method
   [bonsai-vs-qwen.md](rdna2/results/bonsai-vs-qwen.md).
 - **RDNA4 (R9700):** arrived 2026-12-07, installed in the daemon; production
   runs on it after a gfx1201 rebuild (the old image was gfx1030-only and its
-  `HSA_OVERRIDE_GFX_VERSION` crashed the HSA runtime). First-load smoke:
-  [rdna4/benchmarks/first-load.md](rdna4/benchmarks/first-load.md) —
-  short-context decode 148–200 tok/s at 86–100% DSpark acceptance, fully
-  resident with ≈11 GiB headroom. The step-2 baseline sweep (depths, slots,
-  speculation A/B) is still pending per
-  [rdna4/bringup.md](rdna4/bringup.md); the engine search space is in
+  `HSA_OVERRIDE_GFX_VERSION` crashed the HSA runtime). Baseline measured:
+  [rdna4/benchmarks/baseline-2026-12-07.md](rdna4/benchmarks/baseline-2026-12-07.md)
+  — single-slot decode 184 / 126.8 / 88.8 / 64.9 tok/s at 1k / 32k / 128k /
+  240k occupied depth, speculation worth 1.9–2.3×, 262k window fit and
+  recall verified. Two-slot deep dual-decode collapses (~2–3 tok/s at
+  ≥64k per slot) — open question, gating any wider production window.
+  Remaining bring-up steps (Vulkan A/B, engine trials) per
+  [rdna4/bringup.md](rdna4/bringup.md); engine search space in
   [rdna4/engine-design.md](rdna4/engine-design.md).
 - **RDNA3 (7900 XTX):** never purchased; its [third-party benchmarks](rdna3/benchmarks/third-party.md)
   and the explicitly identified firmware and scheduler research remain

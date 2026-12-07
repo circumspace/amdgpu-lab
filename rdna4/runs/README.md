@@ -36,9 +36,11 @@ per run, incl. telemetry peaks and recall) and `summary.md`.
 - Telemetry is sysfs sampled every 2 s during each request (VRAM, power,
   junction temp, current sclk) — no amd-smi dependency. Peaks are recorded
   per run so a throttling confound is visible.
-- `--concurrent 2` fires two same-depth requests at the two-slot entry and
-  reports aggregate throughput plus per-request latency; the per-slot window
-  is 131072, so depths above 128k are invalid there.
+- `--concurrent 2` fires two same-depth requests at the two-slot entry.
+  With `-kvu` each slot sees the full 262144 window; the binding constraint
+  is combined occupancy plus batch headroom (keep ≥ `-b` 2048 tokens free).
+  Exceeding it thrashes the unified KV (~2 tok/s, "failed to find free space"
+  in the server log) — measured 2026-12-07 at 2×131k and 2×130k.
 - First request per model is a warmup that triggers the llama-swap load; its
   wall time and VRAM are printed separately and excluded from timed runs.
 - 262144 configured context with q8_0 KV is a fit hypothesis (~11 GiB

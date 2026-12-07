@@ -3,7 +3,10 @@
 # hot-reloads via --watch-config). Identical to production qwen3.6 except:
 #   sweep262        -c 262144 (configured window; occupied depth set by prompt)
 #   sweep262-nospec speculation flags removed (no drafter, no ngram)
-#   sweep262-np2    -np 2 (per-slot context = 131072; depths <= 128k only)
+#   sweep262-np2    -np 2. With -kvu each slot sees the FULL 262144 window;
+#                   the constraint is COMBINED occupancy of both slots plus
+#                   batch headroom (>= -b 2048 free) within 262144, else the
+#                   unified KV thrashes ("failed to find free space", ~2 t/s).
 # Production qwen3.6 stays untouched; the harness reloads it when done.
   sweep262:
     timeouts:
@@ -47,7 +50,7 @@
     timeouts:
       responseHeader: 0
     name: sweep262 (spec on, 2 slots)
-    description: R9700 baseline sweep; two slots, 131072 per slot.
+    description: R9700 baseline sweep; two slots, unified KV (combined occupancy + batch headroom <= 262144).
     cmd: '${server} --load-mode none -m /models/Qwen3.6-35B-A3B-heretic-MTP-IQ4_XS.gguf --alias sweep262-np2
 
       --mmproj /models/mmproj-F16.gguf --no-mmproj-offload --image-max-tokens 1024
@@ -61,4 +64,4 @@
       '
     capabilities:
       tools: true
-      context: 131072
+      context: 262144

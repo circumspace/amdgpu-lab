@@ -9,8 +9,23 @@
   not bind 100.123.43.50:4000 and llama-swap died on the dependency, taking
   production down until a manual restart. Fixed same day: `ExecStartPre`
   gates on the gateway (tailscale address present) and swap-build (DNS up),
-  `TimeoutStartSec=600`. Verification on a real boot is pending — the host
-  needs a physical disk unlock, so the next user-attended boot is the test.
+  `TimeoutStartSec=600`. Verified on the attended boot at 12:57: all
+  services auto-started, zero bind errors. A ~90 s boot stall remains from
+  podman's network-online helper (`NetworkManager-wait-online.service` is
+  masked; unmasking is the user's call).
+- **Two-slot deep dual-decode collapse.** With `-np 2 -kvu` and DSpark,
+  simultaneous decode at ≥64k occupied depth per slot falls to ~2–3 tok/s
+  (32k: 106 tok/s per stream, normal). No KV warnings; draft acceptance
+  normal — step-time pathology, mechanism unknown. Separate from the
+  combined-capacity thrash near 262k (explicit KV free-space errors; keep
+  ≥ batch-size headroom). Test the occupancy-gating policy from
+  [bringup.md](bringup.md) (draft only while one request active) and
+  spec-off two-slot as the A/B. Measured 2026-12-07,
+  [benchmarks/baseline-2026-12-07.md](benchmarks/baseline-2026-12-07.md).
+- **Swap unload/load race.** A llama-swap model swap during the baseline
+  tried to load 17.6 GiB while the previous model was still resident →
+  device OOM, 502s until automatic retry. Transient, but worth a guard if
+  swaps become frequent.
 - **PSU cabling.** The invoice confirms a 750 W PSU, matching AMD's
   [minimum recommendation](https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html).
   Check the PSU's connectors and the card's supported 12V-2×6 cabling.
