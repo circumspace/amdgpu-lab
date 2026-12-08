@@ -1,7 +1,7 @@
-# benchmark-host — current host (RX 6700 XT, RDNA2)
+# benchmark-host — former RX 6700 XT configuration (RDNA2)
 
-The LLM host today. The 6700 XT is to be sold once the R9700 (RDNA4) lands; the host
-itself stays. Bring-up for the new card is in
+This records the host with the 6700 XT before the R9700 arrived on
+2026-12-07. The same host now uses the R9700; its bring-up is in
 [../../rdna4/bringup.md](../../rdna4/bringup.md).
 
 - **GPU:** PowerColor RX 6700 XT Red Devil, 12 GB (12,272 MiB), Navi 22, gfx1031
@@ -19,10 +19,9 @@ itself stays. Bring-up for the new card is in
 - **LLM stack:** rootless podman quadlets — `llm-llama` (llama-swap
   + llama.cpp ROCm), `llm-gateway`, `llm-health`. GPU via `AddDevice=/dev/dri`
   + `/dev/kfd`, models mounted read-only.
-- **Production build: upstream, not rdna-boosts.** Image
-  `localhost/llm-swap:262-b11804`, built `FROM
-  ghcr.io/ggml-org/llama.cpp:server-rocm-b11804` (official ggml-org ROCm) plus
-  llama-swap 262. The rdna-boosts fork has not shipped to production.
+- **6700 XT production build:** image `localhost/llm-swap:262-b11804`, built
+  `FROM ghcr.io/ggml-org/llama.cpp:server-rocm-b11804` (official ggml-org ROCm)
+  plus llama-swap 262. The rdna-boosts fork was not deployed on this card.
 - **Serving config** (infrastructure working-tree `benchmark-host/llm/swap/config.yaml`,
   2026-10-31): Qwen3.6-35B-A3B heretic MTP IQ4_XS, CPU mmproj F16;
   `-c 131072 -ctk q8_0 -ctv q8_0 -b 2048 -ub 1024 --n-cpu-moe 24

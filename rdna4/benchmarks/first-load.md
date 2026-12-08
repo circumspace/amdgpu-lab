@@ -51,7 +51,7 @@ removed.
 
 Model load completed in ~4 s from a warm page cache. Then, greedy
 (`temperature: 0`), single slot, q8_0 KV, 131072 context, DSpark + ngram-mod
-drafting, everything resident on the GPU:
+drafting, with no CPU-expert override and the vision projector on the CPU:
 
 | Run | Prompt | Decode | Draft acceptance |
 |---|---|---|---|
@@ -73,9 +73,8 @@ yet measured.
 
 ## Against the pre-arrival predictions
 
-Short-context decode came in at ~148–200 tok/s against the daemon's
-production reference of 60–67 tok/s on the 6700 XT — the guaranteed
-2.5–3.5× resident-decode win from [../expectations.md](../expectations.md)
-looks right at the shallow end, with 100%/86% draft acceptance. The deep
-depths (32k/128k/256k), slot sweeps, and the per-backend A/Bs are the actual
-step-2/3 baseline and are still pending.
+Short-context smoke decode was ~148–200 tok/s against the historical
+6700 XT reference of 60–67 tok/s, but prompts and output lengths differ
+and these bursts do not establish sustained coding speed. The later
+[baseline](baseline-2026-12-07.md) covers deeper contexts and slots;
+the first backend [A/B](ab-2026-12-07.md) followed.

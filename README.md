@@ -11,14 +11,14 @@ does not imply its kernels or benchmark results transfer unchanged.
 ## Layout
 
 ```
-rdna2/                 RX 6700 XT (gfx1031) — current host
+rdna2/                 RX 6700 XT (gfx1031) — previous card
   specs/               host and card facts
   runs/                Containerfiles and sweep scripts (reproducible)
   benchmarks/          measured numbers
   results/             verdicts and comparisons
 rdna3/                 RX 7900 XTX (gfx1100) — historical reference
   benchmarks/          third-party RDNA3 results and estimates
-rdna4/                 Radeon AI PRO R9700 (gfx1201) — target card
+rdna4/                 Radeon AI PRO R9700 (gfx1201) — current card
   specs/               card facts
   bringup.md           ordered bring-up plan for benchmark-host
   expectations.md      pre-arrival per-model predictions, to compare with measurements
@@ -30,35 +30,23 @@ docs/                  cross-cutting notes — Worm scheduler, Bonsai method
 
 ## Status
 
-- **RDNA2 (6700 XT):** production is the heretic
+- **RDNA2 (6700 XT):** the former production model was heretic
   [Qwen3.6-35B-A3B IQ4_XS](https://huggingface.co/hermeticvm/Qwen3.6-35B-A3B-heretic-MTP-IQ4_XS-GGUF)
-  on ROCm with DSpark + n-gram and 64 GiB dual-channel RAM. The
+  on ROCm with DSpark + n-gram and 64 GiB dual-channel RAM.
   [Qwen3.6 measurements](rdna2/benchmarks/qwen36.md) cover the RAM upgrade,
-  speculation, backend comparisons and the rdna-boosts fork. The
-  [Qwen3.8 Flash Next experiment](rdna2/benchmarks/qwen38.md) is not deployed.
-  [Qwen4-35B-A3B first trials](rdna2/benchmarks/qwen4.md) (2026-12-04): runs
-  correctly with CPU-offloaded experts; prefill at agentic depth is ~3.8×
-  slower than production Qwen3.6 — not a production candidate on this card.
-  Bonsai 27B fits with 110K context but is slower; see
-  [bonsai-vs-qwen.md](rdna2/results/bonsai-vs-qwen.md).
-- **RDNA4 (R9700):** arrived 2026-12-07, installed in the daemon; production
-  runs on it after a gfx1201 rebuild (the old image was gfx1030-only and its
-  `HSA_OVERRIDE_GFX_VERSION` crashed the HSA runtime). Baseline measured:
-  [rdna4/benchmarks/baseline-2026-12-07.md](rdna4/benchmarks/baseline-2026-12-07.md)
-  — single-slot decode 184 / 126.8 / 88.8 / 64.9 tok/s at 1k / 32k / 128k /
-  240k occupied depth, speculation worth 1.9–2.3×, 262k window fit and
-  recall verified. Two-slot deep "collapse" resolved as prefill starvation
-  ([rdna4/benchmarks/two-slot-collapse-2026-12-07.md](rdna4/benchmarks/two-slot-collapse-2026-12-07.md));
-  steady dual decode ~80 tok/s combined at 64k×2, occupancy gating untested.
-  Step-3/4 A/B done:
-  [rdna4/benchmarks/ab-2026-12-07.md](rdna4/benchmarks/ab-2026-12-07.md) —
-  rdna-boosts r442 (ROCm 10.2) wins every depth (263.9 / 173.1 / 157.8 /
-  134.4 tok/s); Vulkan competitive at depth but not the promotion path.
-  **r442 promoted to production** after passing all gates: greedy sanity,
-  concurrency (prompt admission + `-ib 256`), and mini50 29/50 vs the 27/50
-  reference ([rdna4/benchmarks/r442-gates-2026-12-07.md](rdna4/benchmarks/r442-gates-2026-12-07.md)).
-  Remaining steps per [rdna4/bringup.md](rdna4/bringup.md); engine search
-  space in [rdna4/engine-design.md](rdna4/engine-design.md).
+  speculation and backend comparisons. [Qwen4 first trials](rdna2/benchmarks/qwen4.md)
+  were slower at long prompts on this card; [Bonsai 27B](rdna2/results/bonsai-vs-qwen.md)
+  fit but generated more slowly.
+- **RDNA4 (R9700):** installed on daemon on 2026-12-07. The default is now
+  Qwen4-35B-A3B Heretic IQ4_XS with rdna-boosts r442, f16 KV and fixed
+  two-token MTP drafts, 128k context and one request at a time. The V2
+  refusal-reduction adapter is an on-demand trial, not the default.
+  [Recorded R9700 results](rdna4/benchmarks/r9700.md) cover the Qwen3.6
+  baseline, Qwen4 tuning and Vulkan trial. The Qwen3.6 r442 run passed its
+  recorded mini50 and limited greedy and concurrency checks, but the
+  short-answer A/B rates are not a full production-quality evaluation.
+  A sustained trial reached the GPU's reported 110°C junction limit.
+  Remaining work is in [rdna4/bringup.md](rdna4/bringup.md).
 - **RDNA3 (7900 XTX):** never purchased; its [third-party benchmarks](rdna3/benchmarks/third-party.md)
   and the explicitly identified firmware and scheduler research remain
   references, not R9700 measurements.

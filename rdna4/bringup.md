@@ -4,6 +4,12 @@ Target host: `benchmark-host`. The planned card changed from a used RX 7900
 XTX to a new Radeon AI PRO R9700 (RDNA4, gfx1201); the 7900 was never bought.
 Specs: [r9700.md](specs/r9700.md).
 
+The plan below preserves the pre-arrival work and remaining experiments. For
+the measured bring-up and current limitations, see
+[R9700 results](benchmarks/r9700.md). The live configuration inspected on
+2026-12-07 uses r442, preloads Qwen4, and configures Qwen3.6 at 131072
+tokens with one slot; the 262144-token runs were separate sweep configurations.
+
 ## Host facts
 
 - Ryzen 5 5600X, MSI B550-A PRO (MS-7C56, BIOS A.I1), bare metal.
@@ -18,8 +24,8 @@ Specs: [r9700.md](specs/r9700.md).
   passphrase. (Learned the hard way 2026-12-07.)
 - OS: Omarchy (Arch), bare metal. SDDM/Hyprland disabled to free VRAM.
 - Stack: rootless podman quadlets, llama-swap, Python gateway, `llm-llama`.
-- Current GPU: RX 6700 XT Red Devil, 12 GB, run as gfx1030. To be sold, not
-  kept as a second card.
+- Previous GPU: RX 6700 XT Red Devil, 12 GB, run as gfx1030; replaced by
+  the R9700 on 2026-12-07.
 - RAM: 64 GiB dual-channel at 3200 MT/s, measured 2026-10-28; see
   [RDNA2 Qwen3.6 results](../rdna2/benchmarks/qwen36.md).
 - PSU: 750 W, confirmed from the invoice. The R9700 has 300 W board power
@@ -27,7 +33,7 @@ Specs: [r9700.md](specs/r9700.md).
   [minimum 750 W PSU](https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html).
   Verify the card's supported cabling and the PSU's available connectors.
 
-## Before the card arrives
+## Pre-arrival checklist
 
 - Check the PSU's available connectors and the card's supported 12V-2×6 cabling.
 - Check case clearance against the dimensions of the actual R9700 model;
@@ -41,8 +47,8 @@ Specs: [r9700.md](specs/r9700.md).
    the fit.
    Start the clock, temperature, power and VRAM sampling described in step 6
    before any timed run.
-2. Baseline the current production Qwen3.6-35B-A3B heretic IQ4_XS on the
-   official llama.cpp ROCm image, fully resident, before changing models.
+2. Baseline the then-production Qwen3.6-35B-A3B heretic IQ4_XS on the
+   official llama.cpp ROCm image, with GPU expert layers, before changing models.
    Run the context and one-/two-slot sweep below with DSpark off and on;
    check recall and greedy output before treating speed as a win.
    Pin the ROCm runtime version (open segfault reports on
@@ -275,16 +281,14 @@ a single-card Vulkan run with Q4_K_M + MTP decoded 18 tok/s with 247K
 context loaded, no cliff
 ([dad__vibes, 2026-11-16](https://x.com/dad__vibes/status/2120048462758826024)).
 
-The bar for every other candidate is the daemon's current production:
-Qwen3.6-35B-A3B heretic IQ4_XS + DSpark on the 6700 XT — fresh code 60-67
-tok/s, 38 tok/s after a 117k prompt, 487 tok/s prefill at 117k, 27/50
-SWE-bench Verified Mini ([rdna2
-records](../rdna2/benchmarks/qwen36.md)). The guaranteed win is the same
-model fully resident: ~20 GiB IQ4_XS leaves ~10 GB for KV and the expert
-cache, and decode stops being host-RAM-bound (the daemon streams ~1.4
-GB/token over dual-channel DDR4, which is exactly what caps it at ~67
-tok/s). Expect 2.5-3.5× fresh decode [INFERENCE] with zero new-model risk —
-run this first, it re-anchors the bar upward before any model swap.
+The pre-arrival reference was Qwen3.6-35B-A3B heretic IQ4_XS + DSpark on the
+6700 XT: fresh code 60–67 tok/s, 38 tok/s after a 117k prompt, 487 tok/s
+prefill at 117k, 27/50 SWE-bench Verified Mini
+([RDNA2 records](../rdna2/benchmarks/qwen36.md)). Full residency was expected
+to remove expert offload and improve decode; the 2.5–3.5× fresh-decode
+estimate was a prediction, not a guarantee. Short R9700 needle tests and
+their limitations are recorded in the results above; they do not establish
+zero risk or a general speedup for every workload.
 
 For the first context sweep, configure 262,144 tokens with the production
 heretic IQ4_XS, q8 KV and DSpark. Record VRAM at load and under use, and

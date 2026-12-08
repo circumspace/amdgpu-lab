@@ -2,11 +2,12 @@
 
 Transcribed from the infrastructure working-tree report `benchmark-host/llm/QWEN36-BENCHMARKS.md` on 2026-10-31; detailed logs remain on benchmark-host.
 
-Current recommendation remains upstream llama.cpp with DSpark + n-gram on ROCm.
-On the dual-channel machine, it delivers roughly 60 tok/s for fresh code,
-38 tok/s after a 117k prompt, and substantially faster copy-heavy edits.
-Strata and Vulkan were slower; the RDNA boosts fork improved shallow
-chunk-prefill but regressed at 120k.
+On the 6700 XT, the final production configuration was upstream llama.cpp
+with DSpark + n-gram on ROCm. On the dual-channel machine it delivered
+roughly 60 tok/s for fresh code, 38 tok/s after a 117k prompt, and
+substantially faster copy-heavy edits. Strata and Vulkan were slower; the
+RDNA boosts fork improved shallow chunk-prefill but regressed at 120k.
+The host now uses an R9700; see [R9700 results](../../rdna4/benchmarks/r9700.md).
 
 These are recorded measurements, not new benchmark runs. Unless noted
 otherwise, the model is the uncensored/heretic Qwen3.6-35B-A3B IQ4_XS on the
@@ -18,7 +19,7 @@ Whole-prompt prefill, a 512-token prefill chunk at an existing depth, and token
 generation measure different things. Their rates should not be ranked against
 one another.
 
-## Current production: DSpark + n-gram
+## Final 6700 XT production: DSpark + n-gram
 
 The direct dual-channel comparison that led to deploying DSpark:
 

@@ -53,12 +53,13 @@ Probes: 52-token essay prompt, 30k filler prompt, 80-function Python rewrite
 
 Reading:
 
-- **Heretic IQ4_XS is the best all-round decoder** measured (+14–18% over
-  stock on the same backend/config).
-- **Vulkan beat ROCm ~2× for Qwen4** — the opposite of the Qwen3.6 pattern
-  ([qwen36.md](qwen36.md): ROCm 1.5–1.7× faster). Plausibly day-0 HIP kernels
-  for the new QSA/GDN graph lag the Vulkan path. Re-test on later ROCm builds
-  before writing ROCm off for Qwen4.
+- **Heretic IQ4_XS was the best all-round IQ4_XS decoder** in these probes
+  (+14–18% over stock on the same backend/config). Heretic Q3_K_M was faster
+  on the shallow Vulkan probe, but its deep result was not measured.
+- **Vulkan beat ROCm on the Heretic Q3_K_M probes** (21.9 vs 11.7 tok/s
+  shallow); the two arms also used different builds, and no IQ4_XS ROCm arm
+  is shown here. The later R9700 results are in
+  [r9700.md](../../rdna4/benchmarks/r9700.md).
 - b12977 vs b12994 Vulkan: no measurable difference.
 
 ## MTP speculative decoding (stock IQ4_XS, draft n=3)

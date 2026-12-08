@@ -43,8 +43,8 @@ per run, incl. telemetry peaks and recall) and `summary.md`.
   in the server log) — measured 2026-12-07 at 2×131k and 2×130k.
 - First request per model is a warmup that triggers the llama-swap load; its
   wall time and VRAM are printed separately and excluded from timed runs.
-- 262144 configured context with q8_0 KV is a fit hypothesis (~11 GiB
-  headroom was measured at 128k); the load-time VRAM print is the test.
+- The 262144-token sweep configuration subsequently loaded; the single
+  needle test is not a comprehensive long-context quality check.
 - Concurrent runs automatically use a long generation (≥2048 tokens, essay
   prompt): a short answer decodes entirely inside the other slot's prefill
   and measures starvation, not steady-state dual decode. Per-request timings

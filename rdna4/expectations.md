@@ -3,7 +3,8 @@
 Predictions from 2026-11-21, before purchase, to compare against measured
 reality during bring-up. Anchored on external measurements: kr4ckhe4d
 (9070 XT + R9700, ROCm 7.2), llama-Frankenstein (R9700), Avalon (author-run
-R9700), Strata. Where a number is a prediction it says so.
+R9700), Strata. The predictions below are historical, not current findings;
+the measured section records what the samples can and cannot establish.
 
 ## The card's arithmetic
 
@@ -90,24 +91,22 @@ Vulkan, pinned rdna-boosts, then Loom before the remaining engine/model trials.
 [benchmarks/baseline-2026-12-07.md](benchmarks/baseline-2026-12-07.md):
 single-slot decode 184 / 126.8 / 88.8 / 64.9 tok/s at 1k / 32k / 128k / 240k;
 the 90–130 prediction was depth-unspecified and holds at 32k, shallow beat
-it. Prefill 3000+ held to 32k, then 2234 / 1526 at 128k / 240k. Speculation
-worth 1.9–2.3× at all depths. Two-slot cost was better than the 40–50%
-prediction at ≤32k (16–35%); the apparent deep collapse resolved as prefill
-starvation of short answers, with steady dual decode ~80 tok/s combined at
-64k×2 — see
+it. Prefill 3000+ held to 32k, then 2234 / 1526 at 128k / 240k. The
+1.9–2.3× spec gains are from short needle answers, not sustained decode.
+Two-slot per-request rates also include scheduling overlap and cannot be
+added to establish aggregate throughput; see
 [benchmarks/two-slot-collapse-2026-12-07.md](benchmarks/two-slot-collapse-2026-12-07.md).
-262k fit and recall: confirmed.
+A 262144-token configuration loaded and one needle was recalled at 245802
+prompt tokens; broader long-context recall and quality remain open.
 
 Step-3/4 A/B same day ([benchmarks/ab-2026-12-07.md](benchmarks/ab-2026-12-07.md)):
-rdna-boosts v18-r442 on ROCm 10.2 beats the baseline at every depth
-(263.9 / 173.1 / 157.8 / 134.4 tok/s at 1k / 32k / 128k / 240k) with *lower*
-draft acceptance — a kernel win, not a draft win. Vulkan decode is
-competitive at 32k–128k but shallow prefill is half of ROCm; ROCm remains
-the promotion path. The rdna-boosts checklist item now has its first
-matched A/B; quality gates and the fork's prompt-admission/two-lane
-concurrency features remain before promotion.
+rdna-boosts v18-r442 on ROCm 10.2 led these short-answer samples at every
+depth (263.9 / 173.1 / 157.8 / 134.4 tok/s at 1k / 32k / 128k / 240k),
+despite lower draft acceptance. Builds and runtimes differ, so the results do
+not isolate the cause. Vulkan was competitive in some decode samples; these
+are not sustained workload or backend-wide rankings.
 
-Quality gate (2026-12-07): mini50 on r442 production **29/50** vs the 27/50
-reference — no regression, 0 infra failures; r442 promoted. Agent pace
-~2.4 min/task vs ~6.3 historical. See
+Quality sample (2026-12-07): mini50 on r442 **29/50** vs the historical
+27/50 reference, with 0 infra failures but one grading error. This small
+comparison does not establish equivalence or rule out regression. See
 [benchmarks/r442-gates-2026-12-07.md](benchmarks/r442-gates-2026-12-07.md).
