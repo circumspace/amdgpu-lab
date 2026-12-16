@@ -113,6 +113,20 @@ tokens with one slot; the 262144-token runs were separate sweep configurations.
    prose/context matrix; these are different workloads, not our measurements.
    Compare with the same source weights on another engine where supported;
    otherwise score an engine/model combination, not an isolated engine win.
+   Revisit [Qwen4-35B-A3B r2.3](https://github.com/Eliovp-BV/paiton-vllm-plugin/releases/tag/qwen4-35b-a3b-rocm10-vllm029-20261211-r2.3)
+   after the Swift Q4_K_XL gate, using Paiton's 4-bit weights and drafter.
+   This is a comparable bit width, not the same Swift weights or GGUF quant;
+   score the complete model-and-engine stack. The earlier 4-bit low-refusal
+   trial resolved 0/3 SWE-bench Live tasks (two exhausted the step budget):
+   [results](benchmarks/r9700.md#swe-bench-live-three-task-slice-2026-12-07-evening).
+   r2.3 fixes prefix-cache corruption and updates the runtime; it uses the
+   same weights as r2.1/r2.2, so do not assume agent quality is fixed.
+   First verify the actual context capacity is at least 221184 tokens and
+   run near-limit recall without truncation. **No reduction in context is
+   acceptable**; stop the trial if it cannot meet that requirement. Then
+   repeat the three earlier tasks and run the same mini50 quality gate,
+   sampling GPU telemetry and restoring production afterward. Start without
+   the lossy `--fast-prefill` option; test it separately if warranted.
    Keep Qwen 3-bit and Inkling `--w3` outside the initial promotion trials:
    Paiton's Qwen 3-bit SWE-bench run solved 323/500 versus 390/500 for its
    16-bit reference, and Inkling `--w3` additionally relaxes draft acceptance,
@@ -164,10 +178,15 @@ tokens with one slot; the 262144-token runs were separate sweep configurations.
    227 tok/s single-stream code in their
    [announcement](https://x.com/pupposandro/status/2092614392202313848);
    Strata (MoE expert streaming; single-card R9700 setups documented in
-   [adiirfan/strata-r9700](https://github.com/adiirfan/strata-r9700); if
-   run, base it on [Seabraid's Strata patch
-   set](https://github.com/saltwater-research/seabraid) — Strata v0.2.15
-   plus an expert-cache clamp fix and opt-in DFlash2 tuning);
+   [adiirfan/strata-r9700](https://github.com/adiirfan/strata-r9700)).
+   Start Qwen4 trials with Strata v0.2.30: Qwen4 requires v0.2.26 or newer,
+   so the older [Seabraid v0.2.15 patch set](https://github.com/saltwater-research/seabraid)
+   is not a Qwen4 baseline. Compare the existing Swift Q4_K_XL weights where
+   supported and the native Qwen4 Ultra pack as a separate model-and-engine
+   stack. Require at least 221184 tokens of actual context occupancy and
+   near-limit recall before speed or quality trials; stop a configuration
+   that cannot meet that requirement. Sample telemetry during timed runs and
+   restore production afterward;
    [ZINC](https://github.com/zolotukhin/zinc) — Vulkan engine with a public
    same-file server-vs-llama.cpp harness on the R9700; ahead of llama.cpp on
    Qwen3.8-27B (decode 104%, prefill 123%, overall 109%), 35B-A3B decode 151%,
