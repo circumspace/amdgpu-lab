@@ -32,6 +32,26 @@ These are single-run measurements with sampled telemetry, not sustained
 throughput guarantees. See [the benchmark index](rdna4/benchmarks/README.md)
 and the full [R9700 results log](rdna4/benchmarks/r9700.md).
 
+### Quick start for R9700
+
+The full path is in [R9700 quick start](rdna4/quickstart.md): required hardware
+and RAM, building the patched Radiance 2.5.0 image, downloading the model,
+starting the server, smoke-testing it and the production config. In short, you
+need an R9700 with gfx1201, native `amdgpu` support (no HSA override), ~24 GiB
+free host RAM and ~43 GB of disk for the model:
+
+1. Build [Spizzerp/qwen4-35b-a3b-r9700-radiance](https://github.com/Spizzerp/qwen4-35b-a3b-r9700-radiance)
+   (`./build.sh`).
+2. Download [davetha/Qwen4-35B-A3B-Radiance-IQ4R-V4-DFlash2](https://huggingface.co/davetha/Qwen4-35B-A3B-Radiance-IQ4R-V4-DFlash2)
+   (`qwen4-35b-a3b-iq4r-v4-df2.rad`, 42.8 GB).
+3. Run `MODEL_DIR=~/models/radiance ./run.sh` and call
+   `http://127.0.0.1:18999/v1/chat/completions` with model `qwen4`.
+
+**Important:** use the patched Radiance 2.5.0 build. Radiance 2.10.1 currently
+fails to load IQR trellis MoE models on gfx1201, and 2.9.0 has an open
+long-prefill memory-fault report; both are documented in the
+[IQR-V4 1215 smoke test](rdna4/benchmarks/r9700.md#iqr-v4-1215-pack-smoke-test-2026-12-17).
+
 ### Current production set and why
 
 The current production/default set is **`qwen4`: Qwen4-35B-A3B, stock,
@@ -123,6 +143,7 @@ Focused reports:
 
 ```
 rdna4/                 Radeon AI PRO R9700 (gfx1201) — current card
+  quickstart.md        shortest path to serving Qwen4 on one R9700
   specs/r9700.md       card facts
   bringup.md           historical bring-up plan and runbook
   expectations.md      pre-arrival predictions, kept for comparison
