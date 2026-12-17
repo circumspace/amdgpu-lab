@@ -4,11 +4,10 @@ Target host: `benchmark-host`. The planned card changed from a used RX 7900
 XTX to a new Radeon AI PRO R9700 (RDNA4, gfx1201); the 7900 was never bought.
 Specs: [r9700.md](specs/r9700.md).
 
-The plan below preserves the pre-arrival work and remaining experiments. For
-the measured bring-up and current limitations, see
-[R9700 results](benchmarks/r9700.md). The live configuration inspected on
-2026-12-07 uses r442, preloads Qwen4, and configures Qwen3.6 at 131072
-tokens with one slot; the 262144-token runs were separate sweep configurations.
+This is the historical pre-arrival and bring-up plan. It is kept for the
+method and decision history; the current daemon setup and measured results
+are in the [root README](../README.md) and the
+[R9700 benchmark index](benchmarks/README.md).
 
 ## Host facts
 
@@ -47,7 +46,7 @@ tokens with one slot; the 262144-token runs were separate sweep configurations.
    the fit.
    Start the clock, temperature, power and VRAM sampling described in step 6
    before any timed run.
-2. Baseline the then-production Qwen3.6-35B-A3B heretic IQ4_XS on the
+2. Baseline the Qwen3.6-35B-A3B Heretic IQ4_XS on the
    official llama.cpp ROCm image, with GPU expert layers, before changing models.
    Run the context and one-/two-slot sweep below with DSpark off and on;
    check recall and greedy output before treating speed as a win.
@@ -60,7 +59,7 @@ tokens with one slot; the 262144-token runs were separate sweep configurations.
    Linux rather than assuming the result transfers. Avalon recommends the
    TheRock 10.2.0 gfx120X-all archive and explicit compiler and header paths
    to avoid conflicting distro HIP headers.
-3. A/B ROCm vs Vulkan on that same production model, at matched occupied
+3. A/B ROCm vs Vulkan on that same Qwen3.6-35B-A3B Heretic IQ4_XS model, at matched occupied
    depths, KV dtype, speculation and slot count — lower stakes than on RDNA3
    (ROCm is first-class on RDNA4), but still measured, not assumed.
    Vulkan arm: RDNA4 reportedly
@@ -80,10 +79,10 @@ tokens with one slot; the 262144-token runs were separate sweep configurations.
    The packaged-ROCm vs source-built-TheRock vs Vulkan A/B itself is automated
    with per-run provenance by
    [seanwilliamcarroll/gpu-bench](https://github.com/seanwilliamcarroll/gpu-bench).
-4. Test production-model engines first, then model-specific stacks in this
+4. Test engines with Qwen3.6-35B-A3B Heretic IQ4_XS first, then model-specific stacks in this
    order. First, a pinned
    [rdna-boosts](https://github.com/stew675/llama-cpp-rdna-boosts) release on
-   the production Qwen3.6 baseline — **primary** low-disruption alternative.
+   the Qwen3.6-35B-A3B Heretic IQ4_XS baseline — **primary** low-disruption alternative.
    The WMMA flash-attn, chunked-GDN and k-quant
    VDR work was first built and validated on RDNA4; r360–r362 add per-device
    `--fit` FA-arena reserves, native bf16 KV using gfx1201 bf16 MMA, and an
@@ -98,14 +97,14 @@ tokens with one slot; the 262144-token runs were separate sweep configurations.
    Compare identical supported weights without speculation first, then
    each engine's best speculative setup. Establish heretic IQ4_XS
    compatibility separately. The shipped R9700 preset caps context at
-   84,992 tokens: do not replace the 128k production window or claim 256k
+   84,992 tokens: do not replace the 128k Qwen3.6-35B-A3B Heretic IQ4_XS window or claim 256k
    support without measuring fit and recall. Require tools, vision,
    concurrent requests and long-context quality before promotion.
    Loom is a tech preview; native RDNA2 compilation is unsupported.
 
    Next, [Paiton](https://github.com/Eliovp-BV/paiton-vllm-plugin), ahead of
    Frankenstein and the broader sweep: an early **model-specific** trial,
-   not a drop-in accelerator for the production heretic GGUF. Start with
+   not a drop-in accelerator for the Qwen3.6-35B-A3B Heretic GGUF. Start with
    [Qwen3.8-27B MXFP4 + DFlash2](https://github.com/Eliovp-BV/paiton-vllm-plugin/blob/main/models/Qwen3.8-MXFP4-DFlash2/README.md),
    then [Inkling 2 Mini](https://github.com/Eliovp-BV/paiton-vllm-plugin/blob/main/models/Inkling-2-Mini/README.md)
    default and `--fast`. The publisher reports 156 tok/s for Qwen MXFP4 at
@@ -125,7 +124,7 @@ tokens with one slot; the 262144-token runs were separate sweep configurations.
    run near-limit recall without truncation. **No reduction in context is
    acceptable**; stop the trial if it cannot meet that requirement. Then
    repeat the three earlier tasks and run the same mini50 quality gate,
-   sampling GPU telemetry and restoring production afterward. Start without
+   sampling GPU telemetry and restoring the previous default afterward. Start without
    the lossy `--fast-prefill` option; test it separately if warranted.
    Keep Qwen 3-bit and Inkling `--w3` outside the initial promotion trials:
    Paiton's Qwen 3-bit SWE-bench run solved 323/500 versus 390/500 for its
@@ -134,7 +133,7 @@ tokens with one slot; the 262144-token runs were separate sweep configurations.
    publisher's expert weights and standard draft verification. Its advertised
    1M context fits, but published long-context checks include loops and
    exhausted reasoning budgets: prove recall and completed answers at our
-   intended depths before increasing the production window.
+   intended depths before increasing the serving window.
    Use each model's exact pinned image/runtime; Qwen MXFP4 currently needs
    image r5, while r6 serves only 3-bit. Adapt Docker launchers to rootless
    Podman without changing their qualified dependencies. Paiton ships native
@@ -153,7 +152,7 @@ tokens with one slot; the 262144-token runs were separate sweep configurations.
    comparing speed; leave experimental FP8 prefill off initially. Measure
    active-versus-idle slots and conversation restore latency, not just peak
    decode. Treat SSD caching as a separate privacy-reviewed opt-in. Leave
-   `xhigh` preemption off for production trials: it can truncate a running
+   `xhigh` preemption off for serving trials: it can truncate a running
    low-priority answer to reclaim KV room.
 
    Then test the remaining candidates, each on its own A/B:
@@ -186,7 +185,7 @@ tokens with one slot; the 262144-token runs were separate sweep configurations.
    stack. Require at least 221184 tokens of actual context occupancy and
    near-limit recall before speed or quality trials; stop a configuration
    that cannot meet that requirement. Sample telemetry during timed runs and
-   restore production afterward;
+   restore the previous default afterward;
    [ZINC](https://github.com/zolotukhin/zinc) — Vulkan engine with a public
    same-file server-vs-llama.cpp harness on the R9700; ahead of llama.cpp on
    Qwen3.8-27B (decode 104%, prefill 123%, overall 109%), 35B-A3B decode 151%,
@@ -252,13 +251,13 @@ tokens with one slot; the 262144-token runs were separate sweep configurations.
 
 ## Loom-inspired experiments
 
-Run these during the production-model baseline and early engine trials,
+Run these during the Qwen3.6-35B-A3B Heretic IQ4_XS baseline and early engine trials,
 before model swaps. Loom's
 [saved tuning records](https://huggingface.co/loom-fun/ggml-org-Qwen3.6-35B-A3B-loom/blob/main/llm_config.json)
 motivate the experiments; they do not establish R9700 optima.
 
 - **Resident speculation:** compare no speculation, ngram-only,
-  DSpark + ngram and DFlash on the fully resident production weights.
+  DSpark + ngram and DFlash on the fully resident Qwen3.6-35B-A3B Heretic IQ4_XS weights.
   Earlier DFlash parity across the 6700 XT's RAM boundary is not an R9700
   result. Match occupied context, KV dtype, prompts, sampling and slot count;
   sweep draft depth per slot count rather than copying Loom's depth 3.
@@ -309,13 +308,11 @@ estimate was a prediction, not a guarantee. Short R9700 needle tests and
 their limitations are recorded in the results above; they do not establish
 zero risk or a general speedup for every workload.
 
-For the first context sweep, configure 262,144 tokens with the production
-heretic IQ4_XS, q8 KV and DSpark. Record VRAM at load and under use, and
+For the first context sweep, configure 262,144 tokens with Qwen3.6-35B-A3B Heretic IQ4_XS, q8 KV and DSpark. Record VRAM at load and under use, and
 measure prefill and decode at occupied depths of 32k, 128k and near 256k.
 Repeat with speculation off and on, and one slot separately from two; record
 actual per-slot context allocation, latency, aggregate throughput and any
-offload. Check recall and agent quality at depth before choosing a production
-window. The [model card](https://huggingface.co/Qwen/Qwen3.6-35B-A3B)
+offload. Check recall and agent quality at depth before choosing a serving window. The [model card](https://huggingface.co/Qwen/Qwen3.6-35B-A3B)
 states 262,144 native tokens; extension beyond that is not a fit or quality
 guarantee.
 
@@ -334,7 +331,7 @@ configured 262,144 with Q5_K_M and q8 KV, reporting 84.5 tok/s decode and
 reported 77.3 tok/s generation and 1,637 tok/s for a 32k prompt with
 UD-Q5_K_M and q8 KV; its benchmark shape differs.
 
-After the production baseline, locate the heretic BF16 source used for the
+After the Qwen3.6-35B-A3B Heretic IQ4_XS baseline, locate the heretic BF16 source used for the
 current IQ4_XS and make a Q5_K_M GGUF from the same weights. Preserve and
 verify MTP support during conversion and test compatibility with the separate
 DSpark drafter. Compare the two quants at matched occupied depths, KV type,
@@ -438,7 +435,7 @@ backend, the 3-bit file + full 262k context + drafter fits 32 GB at once, or
 a 35B and a 27B side by side; speed will be at-or-below the Q6_K config
 (~52% of bandwidth in their kernels), so it buys capacity, not tok/s.
 
-Production on the 6700 XT uses upstream llama.cpp (`draft-dspark,ngram-mod`,
+The 6700 XT default uses Qwen3.6-35B-A3B Heretic IQ4_XS with upstream llama.cpp (`draft-dspark,ngram-mod`,
 `n-max 256`). Compare it against the candidate configurations on the R9700.
 
 ## Separate media trial: MiniMax H3

@@ -1,11 +1,11 @@
-# Bonsai 27B vs production Qwen — 6700 XT
+# Bonsai 27B vs Qwen3.6-35B-A3B Heretic IQ4_XS — 6700 XT
 
 Both were measured on the 6700 XT with single-channel RAM. These historical
 results are not apples-to-apples (Vulkan vs ROCm, dense vs MoE, ternary vs
 IQ4_XS). For later dual-channel Qwen measurements see
 [qwen36.md](../benchmarks/qwen36.md).
 
-| | Bonsai 27B (Vulkan) | Qwen 35B-A3B (ROCm, production) |
+| | Bonsai 27B (Vulkan) | Qwen3.6-35B-A3B Heretic IQ4_XS (ROCm) |
 |---|---|---|
 | Decode, shallow | 13.8 t/s | 28.2 (short) · ~44 (fresh code) |
 | Decode @ 32K / 64K | 15.6 / 13.75 | — (117K write: 21.4) |

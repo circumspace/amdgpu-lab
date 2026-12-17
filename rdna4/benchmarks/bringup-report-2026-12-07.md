@@ -1,7 +1,6 @@
 # R9700 bring-up day report — 2026-12-07
 
-One-day summary: card arrived, production migrated, engine promoted with
-evidence. Details and raw data in the linked records; this is the overview.
+One-day summary: card arrived, Qwen3.6-35B-A3B Heretic IQ4_XS was baseline-tested, and rdna-boosts r442 was promoted with evidence. Details and raw data in the linked records; this is the overview.
 
 ## What happened
 
@@ -41,7 +40,7 @@ a general coding-workload speedup.
 
 The live configuration inspected on 2026-12-07 preloads Qwen4; Qwen3.6
 remains available at 131072 context with one slot. The 262144 context was
-a separate sweep, not the production Qwen3.6 setting.
+a separate sweep, not the Qwen3.6-35B-A3B Heretic IQ4_XS 131072-token serving setting.
 
 ## Remaining
 

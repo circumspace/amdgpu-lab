@@ -2,7 +2,7 @@
 
 Transcribed from the infrastructure working-tree report `benchmark-host/llm/QWEN36-BENCHMARKS.md` on 2026-10-31; detailed logs remain on benchmark-host.
 
-On the 6700 XT, the final production configuration was upstream llama.cpp
+On the 6700 XT, the final Qwen3.6-35B-A3B Heretic IQ4_XS configuration was upstream llama.cpp
 with DSpark + n-gram on ROCm. On the dual-channel machine it delivered
 roughly 60 tok/s for fresh code, 38 tok/s after a 117k prompt, and
 substantially faster copy-heavy edits. Strata and Vulkan were slower; the
@@ -19,7 +19,7 @@ Whole-prompt prefill, a 512-token prefill chunk at an existing depth, and token
 generation measure different things. Their rates should not be ranked against
 one another.
 
-## Final 6700 XT production: DSpark + n-gram
+## Final 6700 XT default: Qwen3.6-35B-A3B Heretic IQ4_XS with DSpark + n-gram
 
 The direct dual-channel comparison that led to deploying DSpark:
 
@@ -47,7 +47,7 @@ prompts, and 59.4 / 57.4 tok/s fresh code. It was not deployed.
 | Seven-token drafts | 43.7 | 27.9 | 43.1 / 44.1 | 12,242 MiB |
 
 Seven-token drafts were slower and left only 30 MiB VRAM headroom in that run.
-They are not a safe production choice.
+They are not a safe default choice.
 
 Source logs: `~/llm/eval/dspark35b.out` and `~/llm/eval/b11865.out` on the
 benchmark host; they are not included in this repository.
@@ -55,8 +55,7 @@ benchmark host; they are not included in this repository.
 ## RAM upgrade
 
 Same probe family, before and after moving from single-channel 2933 MT/s to
-dual-channel 3200 MT/s. These measurements used the then-production MTP +
-n-gram configuration, not the later DSpark default.
+dual-channel 3200 MT/s. These measurements used the then-default MTP + n-gram configuration, not the later DSpark default.
 
 | Workload | Single-channel | Dual-channel |
 |---|---:|---:|
@@ -92,7 +91,7 @@ and no formal output-equivalence or peak-VRAM comparison was recorded.
 
 On the 30,440-token coding prompt, with each runtime's regular serving settings:
 
-| Workload | Strata | Production llama.cpp |
+| Workload | Strata | Qwen3.6-35B-A3B Heretic IQ4_XS llama.cpp |
 |---|---:|---:|
 | Prompt reading | 427 tok/s | 834 tok/s |
 | Generation | 20.3 | 57.9 |
@@ -122,7 +121,7 @@ whole-prompt or generation benchmark.
 
 Two passes per main arm; two interleaved fetch-ahead-off passes were effectively
 identical to fetch-ahead-on. Both builds forced native quantized KV reads. The
-test used 28 CPU expert layers, rather than production's 24, and disabled the
+test used 28 CPU expert layers, rather than the default Qwen3.6-35B-A3B Heretic IQ4_XS setup's 24, and disabled the
 fork's automatic MoE cache after it crossed the VRAM safety guard.
 
 The older r126 full-server comparison on single-channel RAM was also

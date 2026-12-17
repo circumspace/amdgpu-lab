@@ -1,7 +1,7 @@
 # Qwen3.8 Flash Next on the 6700 XT
 
 Recorded 2026-10-30 on benchmark-host, RX 6700 XT with 64 GiB dual-channel RAM. These
-are experiments, not a production replacement. Source: the infrastructure
+are experiments, not a replacement for the default Qwen3.6-35B-A3B Heretic IQ4_XS setup. Source: the infrastructure
 working-tree `benchmark-host/llm/README.md`; raw logs and outputs are on benchmark-host under
 `~/llm/eval/strata-qwen38/extended-20261030T115936Z/` and
 `~/llm/eval/results/overnight-compare-20261030/`.
@@ -44,8 +44,8 @@ paired test used a 30,440-token coding prompt:
 These are recorded paired runs, not broad quality or output-equivalence tests.
 A separate 30,397-token Strata run read at 210 tok/s and generated 256 tokens
 at 23.7 tok/s before reaching the output limit; peak VRAM was 10.84 GiB.
-Production Qwen3.6 `:fast` read the same 30k and 113k prompts at 834 and
-493 tok/s and generated the 30k response at 57.9 tok/s, but used its production
+Qwen3.6-35B-A3B Heretic IQ4_XS `:fast` read the same 30k and 113k prompts at 834 and
+493 tok/s and generated the 30k response at 57.9 tok/s, but used its default
 sampling filters rather than the greedy Qwen3.8 settings.
 
 ## Quality limits

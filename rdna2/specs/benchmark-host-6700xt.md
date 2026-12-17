@@ -19,7 +19,7 @@ This records the host with the 6700 XT before the R9700 arrived on
 - **LLM stack:** rootless podman quadlets — `llm-llama` (llama-swap
   + llama.cpp ROCm), `llm-gateway`, `llm-health`. GPU via `AddDevice=/dev/dri`
   + `/dev/kfd`, models mounted read-only.
-- **6700 XT production build:** image `localhost/llm-swap:262-b11804`, built
+- **6700 XT default build:** image `localhost/llm-swap:262-b11804`, built
   `FROM ghcr.io/ggml-org/llama.cpp:server-rocm-b11804` (official ggml-org ROCm)
   plus llama-swap 262. The rdna-boosts fork was not deployed on this card.
 - **Serving config** (infrastructure working-tree `benchmark-host/llm/swap/config.yaml`,
@@ -30,7 +30,7 @@ This records the host with the 6700 XT before the R9700 arrived on
   -ctvd q8_0 -np 2 -kvu -ctxcp 4`.
 - **Power control:** `power_dpm_force_performance_level` is root-only; forcing it
   high had no measurable effect on Bonsai decode.
-- **Profiling:** rocprofv3 1.1.0 ships in the production image (ROCm 7.2.1 base)
+- **Profiling:** rocprofv3 1.1.0 ships in the serving image (ROCm 7.2.1 base)
   but needs `libdw1t64`, which the runtime image lacks; install it in a
   throwaway container. Works on gfx1031 run as gfx1030 (2026-10-26): kernel
   trace with per-kernel times and VGPR/SGPR counts, HIP API trace, and hardware

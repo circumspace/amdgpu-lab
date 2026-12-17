@@ -13,7 +13,7 @@ real measurements; this records what changed to make the card serve at all.
 - VRAM total: 34,208,743,424 B ≈ 31.9 GiB.
 - sclk table tops at 2350 MHz; idle 500 MHz.
 
-## What had to change (production stack, not a benchmark build)
+## What had to change (serving stack, not a benchmark build)
 
 The daemon's self-built image (then `localhost/llm-swap:262-b11804-pr30220`,
 llama.cpp `c7fc5094` + pr-30220 patch on `rocm/dev-ubuntu-24.04:7.2.1`)

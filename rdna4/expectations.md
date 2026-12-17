@@ -22,7 +22,7 @@ disappears regardless of engine.
 | Qwen3.8-27B on stock upstream, no/failing speculation | fits | 30-45 tok/s (predicted) | ~1000-2000 (predicted) | ceiling math; RDNA3 reported 41.7 at IQ4_XS |
 | Qwen3.8 Flash Next MoE, IQ3-class | fits easily | 90-130 tok/s (predicted; Strata measured 107-114 at IQ3_XXS) | high | kr4ckhe4d/Strata |
 | DaisyRose-27B IQ4_XS + MTP | 14.3 GiB + mmproj, fits | 55-70 with MTP, ~40 bare (predicted) | like Qwen3.8 (predicted) | same footprint as Qwen3.8-27B |
-| Qwen3.6-35B-A3B heretic IQ4_XS (production) | ~18 GiB fully resident, fits | 90-130 tok/s vs 62 today (predicted; 72 measured at UD-Q6_K) | 3000+ vs ~840 (predicted; 3170 measured) | kr4ckhe4d |
+| Qwen3.6-35B-A3B Heretic IQ4_XS | ~18 GiB fully resident, fits | 90-130 tok/s vs 62 today (predicted; 72 measured at UD-Q6_K) | 3000+ vs ~840 (predicted; 3170 measured) | kr4ckhe4d |
 | Nemotron 3.5 Lightning 30B-A3B Q8_0 + MTP | fits | 167 tok/s (measured) | cheap | kr4ckhe4d |
 | Gemma 4 26B-A4B Q4 + MTP | fits | 143 tok/s claimed, author retracted the row — unverified | – | kr4ckhe4d |
 | Inkling-2-Mini | fits, quality unclear | 31-54 tok/s | – | kr4ckhe4d, vllm-redshift |
@@ -72,7 +72,7 @@ For context headroom on 32 GB: Qwen3.8-27B dense at Q4_K_M uses ~16.5 GB, leavin
 ## Comparison checklist for bring-up week
 
 This is a comparison checklist, not execution order. Follow
-[bringup.md](bringup.md): resident production Qwen3.6 first, stock ROCm vs
+[bringup.md](bringup.md): resident Qwen3.6-35B-A3B Heretic IQ4_XS first, stock ROCm vs
 Vulkan, pinned rdna-boosts, then Loom before the remaining engine/model trials.
 
 1. Stock upstream, Qwen3.8-27B UD-Q6_K, no speculation: 30-45 tok/s, or the
@@ -82,11 +82,11 @@ Vulkan, pinned rdna-boosts, then Loom before the remaining engine/model trials.
 3. Frankenstein arm on the same baseline: 63+ at 32k depth; recompute the
    published KLD before trusting any switch default.
 4. Qwen3.6 heretic IQ4_XS fully resident: ≥90 tok/s single user, 3,000+
-   prefill; the production swap decision rides on this number.
+   prefill; whether Qwen3.6-35B-A3B Heretic IQ4_XS becomes the default rides on this number.
 5. Two-slot concurrency: expect ~40-50% each, record whether a 100k+ prompt
    in one slot still starves the other.
 
-## Measured 2026-12-07 (production model, step-2 baseline)
+## Measured 2026-12-07 — Qwen3.6-35B-A3B Heretic IQ4_XS baseline
 
 [benchmarks/baseline-2026-12-07.md](benchmarks/baseline-2026-12-07.md):
 single-slot decode 184 / 126.8 / 88.8 / 64.9 tok/s at 1k / 32k / 128k / 240k;

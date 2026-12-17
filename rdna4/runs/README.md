@@ -1,16 +1,18 @@
 # R9700 baseline sweep harness
 
-Implements bring-up steps 2/6/8 for the production model on the production
-image: occupied-depth prefill/decode, speculation on/off, one vs two slots,
-per-run telemetry, needle recall at every depth. See
-[../bringup.md](../bringup.md) for what the numbers must be compared against.
+Historical bring-up harness from 2026-12-07. Implements bring-up steps
+2/6/8 for Qwen3.6-35B-A3B Heretic IQ4_XS on the then-current b11804
+ROCm image: occupied-depth prefill/decode, speculation on/off, one vs two
+slots, per-run telemetry, needle recall at every depth. See
+[../bringup.md](../bringup.md) for the full bring-up context and
+[../benchmarks/README.md](../benchmarks/README.md) for the current run index.
 
 ## Files
 
 - `sweep-r9700.py` — the harness (python3 stdlib only, runs on the daemon).
 - `sweep-models.yaml` — llama-swap model entries to append under `models:`
-  in `~/llm/swap/config.yaml`. Hot-reloaded (`--watch-config`); production
-  `qwen3.6` is untouched and reloaded by the harness when the sweep ends.
+  in `~/llm/swap/config.yaml`. Hot-reloaded (`--watch-config`); the existing
+  `qwen3.6` entry is untouched and reloaded by the harness when the sweep ends.
 
 ## Run
 
@@ -43,6 +45,9 @@ per run, incl. telemetry peaks and recall) and `summary.md`.
   in the server log) — measured 2026-12-07 at 2×131k and 2×130k.
 - First request per model is a warmup that triggers the llama-swap load; its
   wall time and VRAM are printed separately and excluded from timed runs.
+- `thinking-concurrency.py` is the later direct-HTTP concurrency probe for
+  the Radiance stack; its recorded results are in the
+  [results log](../benchmarks/r9700.md#thinking-concurrency-test-2026-12-15).
 - The 262144-token sweep configuration subsequently loaded; the single
   needle test is not a comprehensive long-context quality check.
 - Concurrent runs automatically use a long generation (≥2048 tokens, essay

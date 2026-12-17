@@ -71,8 +71,8 @@ Reading:
 | rewrite | 487/635 (77%) | 19.4 | **+38%** |
 
 Same shape as Qwen3.6: speculation pays on copy-heavy output, loses on
-open-ended generation. With DSpark+n-gram already the production pattern,
-MTP-at-fixed-depth is not a production candidate here. `draft-mtp-adaptive`
+open-ended generation. With DSpark+n-gram already the Qwen3.6-35B-A3B Heretic IQ4_XS default pattern,
+MTP-at-fixed-depth is not a deployment candidate here. `draft-mtp-adaptive`
 (the fixed-depth acceptance decay documented in
 [ggml-org/llama.cpp#27210](https://github.com/ggml-org/llama.cpp/discussions/27210))
 is untested on this card; at 60K a fixed depth-3 dropped to 0.27 acceptance
@@ -89,17 +89,17 @@ untested).
 
 Marker recalled verbatim at both depths (Qwen4's hybrid DeltaNet+QSA attention
 working as designed). Prefill degrades hard with depth: 567 tok/s (shallow
-30k in a 32k window) → 125 tok/s at 108k. Against production Qwen3.6 at 117k
-(461–493 tok/s), **Qwen4 reads ~3.8× slower at production depth** — 14.4 min
+30k in a 32k window) → 125 tok/s at 108k. Against Qwen3.6-35B-A3B Heretic IQ4_XS at 117k
+(461–493 tok/s), **Qwen4 reads ~3.8× slower at that depth** — 14.4 min
 to first token on a 108k agent turn versus ~4 min. Decode decay is mild
 (16.0 shallow → 11.4 at 108k, −29%; Qwen3.6 dropped 62 → 30).
 
 ## Verdict
 
 Qwen4-35B-A3B runs correctly on the 6700 XT with CPU-offloaded experts and is
-a curiosity here, not a production candidate: prefill at agentic depth is
-~3.8× slower than the deployed Qwen3.6 heretic, and decode (16 tok/s heretic
-IQ4_XS) is a quarter of production's 62. The interesting questions it answers
+a curiosity here, not a deployment candidate: prefill at agentic depth is
+~3.8× slower than the deployed Qwen3.6-35B-A3B Heretic IQ4_XS, and decode (16 tok/s heretic
+IQ4_XS) is a quarter of Qwen3.6-35B-A3B Heretic IQ4_XS's 62. The interesting questions it answers
 for the R9700 bring-up:
 
 1. Heretic IQ4_XS is the right first quant to try on 32 GB (best decode of

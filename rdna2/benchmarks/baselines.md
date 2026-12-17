@@ -34,7 +34,7 @@ RDNA2 rejections do not carry to RDNA4/gfx1201 — the WMMA paths need their own
 
 ## Where generation time goes (2026-10-26)
 
-Production flags, upstream b11804, single-channel RAM.
+Qwen3.6-35B-A3B Heretic IQ4_XS flags, upstream b11804, single-channel RAM.
 
 - **GPU busy while generating:** 18–53 % in passive snapshots, at 73–134 W.
   Reading a 117K prompt holds 99 % at 185 W. The GPU waits on the 24 CPU-held
@@ -45,10 +45,10 @@ Production flags, upstream b11804, single-channel RAM.
   nothing): reused for 99 % of launches on fresh code, 97 % on chat, 96 % on
   rewrites. Resets follow the changing draft-verify batch sizes.
 - **`--no-cache-idle-slots` with `-np 2 -kvu`:** a 117K conversation held in one
-  slot slowed fresh code in the other from 42 to 26 tok/s. Removed from prod.
+  slot slowed fresh code in the other from 42 to 26 tok/s. Removed from the Qwen3.6-35B-A3B Heretic IQ4_XS configuration.
 - **DSpark**, single-channel: level with MTP + n-gram on chat, fresh code
   and rewrites, with ~190 MiB more VRAM free. A later dual-channel comparison
-  favored DSpark at deep context and it became the production drafter; see
+  favored DSpark at deep context and it became the default drafter; see
   [qwen36.md](qwen36.md).
 - **Expert cache** (`--moe-cache-mib 512`, 2026-10-19, q4_0 KV): slower than no
   cache on every probe; no hit-rate stats captured. Not retried.

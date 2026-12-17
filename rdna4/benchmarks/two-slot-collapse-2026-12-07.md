@@ -53,7 +53,7 @@ With ~1500-token generations, decode continues past both prefills:
   `failed to find free space in the KV cache` errors; keep ≥ batch-size
   headroom in the unified pool.
 - The swap unload/load OOM race recurred (502s on a model swap); the harness
-  now retries once after 15 s. Production impact remains transient.
+  now retries once after 15 s. Impact on the Qwen3.6-35B-A3B Heretic IQ4_XS service remains transient.
 
 ## Historical baseline guidance
 
