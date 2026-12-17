@@ -15,8 +15,14 @@ model is resident; model switching is manual.
   5-bit trunk inputs and FP8 hyper-connections. The upstream
   `StillDeadcode/qwen4-35b-a3b-iqr-v4` pack (BF16 hyper-connections/PLE,
   BF16 vision, 12.32M-token GPTQ calibration, `iq4r-v4-df2`, 40.52 GiB)
-  requires Radiance 2.6.0+ and has not been tested at 262,144 on this R9700.
-  No uncensored equivalent is available yet. See [results log](benchmarks/r9700.md#community-quantisation-note-qwen4-trunk-precision-2026-12-15).
+  requires Radiance 2.6.0+. Downloaded `iq4r-v4-df2-1215.rad` and smoke-tested
+  on 2026-12-17: Radiance 2.10.1 refuses IQR trellis MoE kernels on gfx1201
+  (upstream regressions #1343/#1361/#1340), while 2.9.0 loads it at 262k with
+  four sequences and answers a short request. No mini50 or depth probe yet;
+  2.9.0 also has an open gfx1201 long-prefill memory-fault report (#1381).
+  Wait for a fixed 2.10.x before a real gate.
+  See [quantisation note](benchmarks/r9700.md#community-quantisation-note-qwen4-trunk-precision-2026-12-15)
+  and [smoke test](benchmarks/r9700.md#iqr-v4-1215-pack-smoke-test-2026-12-17).
 
 - **Stock versus uncensored Radiance.** The uncensored OpenUncensored rank-2
   ablation pack resolved 47/50 on mini50 at 262,144 context; stock Radiance
@@ -47,6 +53,20 @@ model is resident; model switching is manual.
   behavior and any pi/omp-specific LoRA or sampling configuration against
   the recorded Qwen4 runs before drawing conclusions from small quality
   differences.
+
+- **Higher-quant Radiance with experts in system RAM — parked, not tested.**
+  We have not tested a stronger Radiance quant (for example `iq4r-l-df2` or a
+  Q5+ pack) with some routed experts offloaded to system RAM/NVMe. The
+  llama.cpp equivalents were tested: Swift Q4_K_XL / Q5_K_XL with
+  `-ncmoe 24` (24 expert layers in RAM; Q4_K_XL without LoRA scored 47/50,
+  while Q5 has no full mini50). On Radiance, the `expert_tiered`/disk-tier
+  path is currently blocked by upstream performance and correctness issues
+  (#1346/#1349/#1347/#1348), the 2.10.1 gfx1201 IQR trellis regression
+  (#1343/#1361/#1340), and the 2.9.0 gfx1201 long-prefill memory-fault report
+  (#1381). Revisit after a fixed Radiance 2.10.x/2.11 release; test
+  `iq4r-l-df2` or a Q5+ pack with RAM experts on the 10-task mini50 subset
+  against the fully-GPU IQ4R-V4 baseline. See the
+  [IQR-V4 1215 smoke test](benchmarks/r9700.md#iqr-v4-1215-pack-smoke-test-2026-12-17).
 
 - **Alternative engines and model packs.** Avalon, ZINC, Strata and
   llama-Frankenstein have R9700 claims or partial measurements; compare the

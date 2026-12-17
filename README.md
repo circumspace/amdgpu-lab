@@ -61,9 +61,12 @@ because it won the quality table:
 The quality evidence is limited: one 50-task run per setup, no matched
 262,144-context stock-versus-uncensored comparison, and a community report
 suggests the current Radiance packs may have weaker trunk precision than a
-newer Radiance 2.6.0+ recipe. The old `IQ4_XS` quant also has worse measured KLD
-than Q4_K_XL. Treat “which is smarter” as unresolved beyond these small
-mini50 samples.
+newer Radiance 2.6.0+ recipe. The `iq4r-v4-df2-1215.rad` pack was downloaded
+and smoke-tested on 2026-12-17: Radiance 2.10.1 refuses IQR trellis MoE models
+on gfx1201, while 2.9.0 loads it at 262k with four sequences; no mini50 or
+long-context gate has run yet. See the
+[R9700 log](rdna4/benchmarks/r9700.md#iqr-v4-1215-pack-smoke-test-2026-12-17).
+Treat “which is smarter” as unresolved beyond these small mini50 samples.
 
 ## Current daemon setup (R9700)
 

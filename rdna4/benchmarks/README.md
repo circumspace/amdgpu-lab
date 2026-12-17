@@ -35,8 +35,17 @@ Key points to keep in mind:
 - Q4_K_XL has better measured KLD than IQ4_XS (0.0375 vs 0.0612), and the
   [community quantisation note](r9700.md#community-quantisation-note-qwen4-trunk-precision-2026-12-15)
   suggests the current Radiance pack trunk precision could be improved with
-  Radiance 2.6.0+ and a BF16-hyper-connection recipe. That newer recipe has
-  not been fit-tested at 262k here.
+  Radiance 2.6.0+ and a BF16-hyper-connection recipe. The `iq4r-v4-df2-1215.rad`
+  pack was smoke-tested on 2026-12-17: 2.10.1 refuses IQR trellis MoE models on
+  gfx1201, while 2.9.0 loads it at 262k with four sequences; no mini50 or
+  long-context gate yet. See the
+  [smoke-test log](r9700.md#iqr-v4-1215-pack-smoke-test-2026-12-17).
+- **Parked, not tested yet:** a higher-quant Radiance pack (for example
+  `iq4r-l-df2` or a Q5+ pack) with some routed experts offloaded to system
+  RAM/NVMe. Radiance's expert-tiered/disk-tier path is currently blocked by
+  upstream issues (#1346/#1349/#1347/#1348, 2.10.1 gfx1201 IQR trellis
+  regression #1343/#1361/#1340, and 2.9.0 long-prefill fault #1381); revisit
+  after a fixed 2.10.x/2.11 release. See [open questions](../open-questions.md).
 - No matched 262k stock-vs-uncensored run exists yet. See the
   [full mini50 table](r9700.md#mini50-comparison-across-r9700-runs-2026-12-14).
 
@@ -75,6 +84,7 @@ The [R9700 results log](r9700.md) is the full record. Jump to:
 - [Radiance uncensored pack mini50](r9700.md#radiance-uncensored-pack-mini50-2026-12-15)
 - [Community quantisation note: Qwen4 trunk precision](r9700.md#community-quantisation-note-qwen4-trunk-precision-2026-12-15)
 - [Thinking concurrency test](r9700.md#thinking-concurrency-test-2026-12-15)
+- [IQR-V4 1215 pack smoke test](r9700.md#iqr-v4-1215-pack-smoke-test-2026-12-17)
 
 ## Historical default-model timeline
 
