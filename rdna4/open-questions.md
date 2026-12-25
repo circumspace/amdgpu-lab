@@ -1,10 +1,10 @@
 # Open questions — R9700
 
 Current default: **Qwen4-35B-A3B stock IQ4R-V4-DFlash2** on Radiance 2.5.0,
-262,144 context, int8 KV, four sequence slots, one R9700. On-demand options
-are **Qwen4-35B-A3B uncensored IQ4R-V4-DFlash2** (`qwen4-heretic`) and
-**Swift Qwen4-35B-A3B Q4_K_XL + Swift Heretic LoRA** (`swift-q4`). Only one
-model is resident; model switching is manual.
+262,144 context, int8 KV, four sequence slots, one R9700. The on-demand option
+is **Qwen4-35B-A3B uncensored IQ4R-V4-DFlash2** (`qwen4-heretic`). Only one
+model is resident; model switching is manual. Glimmer and `swift-q4` were
+removed from daemon's serving config on 2026-12-22.
 
 - **Qwen4 quant recipe.** The community report
   ([r/LocalLLM](https://www.reddit.com/r/LocalLLM/comments/1yjyil1/qwen435ba3b_quantisation_discovery_the_quants/),
