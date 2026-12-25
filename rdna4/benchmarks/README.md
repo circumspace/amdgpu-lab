@@ -20,8 +20,8 @@ clearly smartest on the small quality benchmark:
 |---|---|---:|---:|---|
 | Radiance 2.5.0 stock Qwen4-35B-A3B IQ4R-V4-DFlash2, 221k | **Default `qwen4`** (now 262k) | 45/50 | **1h04m49s** | Fastest, 262k verified, two tasks behind quality leaders |
 | Radiance 2.5.0 uncensored Qwen4-35B-A3B IQ4R-V4-DFlash2, 262k | On-demand `qwen4-heretic` | **47/50** | 2h04m33s | Tied top quality; 3/100 refusals; ~2× wall time vs stock |
-| Swift Qwen4-35B-A3B Q4_K_XL, **no LoRA**, llama.cpp r486 | Not deployed | **47/50** | 1h22m52s | Tied top; not the configured `swift-q4` fallback |
-| Swift Qwen4-35B-A3B Q4_K_XL + **Heretic LoRA**, low reasoning | On-demand `swift-q4` | 40/50 | 1h02m15s | Configured fallback shape; tool-call issues |
+| Swift Qwen4-35B-A3B Q4_K_XL, **no LoRA**, llama.cpp r486 | Not deployed | **47/50** | 1h22m52s | Tied top; never the configured `swift-q4` fallback |
+| Swift Qwen4-35B-A3B Q4_K_XL + **Heretic LoRA**, low reasoning | Removed 2026-12-22 | 40/50 | 1h02m15s | Former fallback shape; tool-call issues |
 | Qwen4-35B-A3B Heretic IQ4_XS + V2, llama.cpp r453, 221k | Earlier default | 44/50 | 1h45m25s | Not smarter than stock Radiance |
 | Strata v0.2.30 Qwen4 Ultra, 221k | Not deployed | 44/50 | 1h43m14s | Slower and lower score |
 
@@ -107,8 +107,10 @@ Caveats from the daemon history:
   window. Treat “production” in notes from that window as the active serving
   entry described by the document, not necessarily the repo default.
 - From 2026-12-15, **Qwen4-35B-A3B uncensored IQ4R-V4-DFlash2** (`qwen4-heretic`)
-  and **Swift Qwen4-35B-A3B Q4_K_XL + Swift Heretic LoRA** (`swift-q4`) are
+  and **Swift Qwen4-35B-A3B Q4_K_XL + Swift Heretic LoRA** (`swift-q4`) were
   on-demand options; neither replaced the stock Radiance `qwen4` default.
+  `swift-q4` and the Glimmer entries were removed from daemon's serving
+  config on 2026-12-22.
 
 ## Reading the numbers
 

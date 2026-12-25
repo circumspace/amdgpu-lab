@@ -74,9 +74,11 @@ because it won the quality table:
 - **Old llama.cpp setup:** Qwen4-35B-A3B Heretic IQ4_XS + V2 scored 44/50,
   one task below stock Radiance and slower (1h45m25s). It was not smarter on
   mini50, despite sometimes feeling better in individual prompts.
-- **Configured fallback:** `swift-q4` uses Swift Q4_K_XL + Swift Heretic LoRA;
-  that LoRA configuration scored 40/50 in the low-reasoning run and had
-  tool-call problems. The 47/50 Swift result does not apply to the fallback.
+- **Configured fallback, then removed:** `swift-q4` used Swift Q4_K_XL +
+  Swift Heretic LoRA; that LoRA configuration scored 40/50 in the
+  low-reasoning run and had tool-call problems. It was removed from
+  daemon's serving config on 2026-12-22 with Glimmer; the files remain on
+  daemon. The 47/50 Swift result never applied to the fallback.
 
 The quality evidence is limited: one 50-task run per setup, no matched
 262,144-context stock-versus-uncensored comparison, and a community report
@@ -98,14 +100,15 @@ The live configuration is kept beside this repo in
 |---|---|---|---|---:|
 | Default | `qwen4` | Qwen4-35B-A3B, stock, IQ4R-V4-DFlash2 | Radiance 2.5.0 on one R9700, i8 KV, four sequences | 262,144 |
 | On-demand uncensored | `qwen4-heretic` | Qwen4-35B-A3B, uncensored (OpenUncensored rank-2 directional ablation), IQ4R-V4-DFlash2 | Radiance 2.5.0 on one R9700, i8 KV, four sequences | 262,144 |
-| On-demand fallback | `swift-q4` | Qwen4-35B-A3B, Swift Q4_K_XL + Swift Heretic LoRA, embedded MTP | llama.cpp r486 on one R9700, 24 expert layers in system RAM, CPU vision | 221,184 |
 
 `qwen4` aliases: `:fast` disables thinking; `:private` removes server-side and
 client-supplied tools; `:private-fast` does both. `qwen4-heretic` mirrors
-those aliases; `swift-q4` has no aliases. Only one model is resident: requesting
+those aliases. Only one model is resident: requesting
 another model unloads the current one. Older benchmark reports document
 earlier defaults; see the [historical default-model
 timeline](rdna4/benchmarks/README.md#historical-default-model-timeline).
+`swift-q4` was removed from daemon's serving config on 2026-12-22; its
+launcher and model files remain on daemon.
 
 ### SWE-bench Verified Mini: quality and speed
 
@@ -119,7 +122,7 @@ timeline](rdna4/benchmarks/README.md#historical-default-model-timeline).
 | Qwen4-35B-A3B Swift Q4_K_XL + **Heretic LoRA**, low reasoning | 40/50 | 145.13 | 1,484.91 | 1h02m15s | 30.75 GiB / 103 °C |
 
 One run per setup; the 50-task subset is small. The 47/50 Swift result does
-**not** describe the configured `swift-q4` fallback, which uses the Heretic
+**not** describe the removed `swift-q4` fallback, which uses the Heretic
 LoRA (40/50). [Full comparison and
 caveats](rdna4/benchmarks/r9700.md#mini50-comparison-across-r9700-runs-2026-12-14).
 

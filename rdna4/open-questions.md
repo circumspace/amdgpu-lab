@@ -30,11 +30,11 @@ model is resident; model switching is manual.
   do not isolate the ablation. Matched-context quality, refusal, vision and
   tool-call comparisons remain open.
 
-- **Swift Q4_K_XL + Heretic fallback.** With thinking disabled, the LoRA
-  missed explicit tool calls in smoke tests; low reasoning at a 1024-token cap
-  passed 9/9 calls on a small sample. A full mini50 with the LoRA has not
-  passed. Keep thinking enabled for tool use if this fallback is selected,
-  and do not assume a required call is guaranteed.
+- **Swift Q4_K_XL + Heretic fallback, removed 2026-12-22.** With thinking
+  disabled, the LoRA missed explicit tool calls in smoke tests; low reasoning
+  at a 1024-token cap passed 9/9 calls on a small sample. A full mini50 with
+  the LoRA never passed. The entry left daemon's serving config on
+  2026-12-22; its files remain on daemon.
 
 - **Concurrency and long agent runs.** The pure-thinking test reached
   603.9 tok/s aggregate at four concurrent streams versus 251.8 tok/s at one;
